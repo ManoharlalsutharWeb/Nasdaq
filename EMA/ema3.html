@@ -1,0 +1,601 @@
+<!doctype html>
+<html lang="hi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>EMA Crossover Matrix · 3 Systems</title>
+<style>
+:root{--bg:#070B14;--card:#0E1523;--card2:#111B2D;--line:#1D2A41;--text:#E8EEF8;--muted:#7D8BA6;--amber:#FBBF24;--amber2:#F59E0B;--up:#22C55E;--down:#F43F5E;--gray:#64748B;--cyan:#38BDF8;--violet:#A78BFA;--input:#0A1220}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:radial-gradient(1200px 500px at 10% -10%,#132040 0%,transparent 60%),radial-gradient(900px 400px at 110% 0%,#1d1438 0%,transparent 55%),var(--bg);color:var(--text);font:14px/1.5 Inter,system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans Devanagari",sans-serif;padding:18px 14px 70px;min-height:100vh}
+.wrap{max-width:1000px;margin:0 auto;display:grid;gap:14px}
+.brand{display:flex;align-items:center;gap:12px}
+.logo{width:38px;height:38px;border-radius:11px;background:linear-gradient(135deg,var(--amber),var(--violet));display:grid;place-items:center;color:#111;font-weight:800;font-family:"JetBrains Mono",monospace;font-size:12px;flex:none}
+h1{font-size:18px;margin:0;font-weight:700}
+.sub{color:var(--muted);font-size:12px;margin-top:1px}
+.tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:5px}
+.tab{font:inherit;font-size:13px;color:var(--muted);background:transparent;border:0;border-radius:8px;padding:10px 6px;cursor:pointer;font-weight:600}
+.tab.active{background:linear-gradient(135deg,rgba(251,191,36,.18),rgba(167,139,250,.18));color:var(--amber);box-shadow:inset 0 0 0 1px rgba(251,191,36,.35)}
+:focus-visible{outline:2px solid var(--amber);outline-offset:2px}
+.card{background:linear-gradient(180deg,var(--card2),var(--card));border:1px solid var(--line);border-radius:14px;padding:16px;min-width:0;box-shadow:0 10px 30px -18px rgba(0,0,0,.6)}
+.card-h{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px;flex-wrap:wrap}
+.label{font-size:11px;text-transform:uppercase;letter-spacing:.1em;color:var(--muted)}
+.msg{color:var(--muted);font-size:12px;margin:8px 0 0}
+.warn{color:var(--amber);font-size:13px;margin:8px 0 0;min-height:1em}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.lbl-inline{margin:0;font-size:12px;color:var(--muted);display:inline-flex;align-items:center;gap:6px}
+label.field{display:grid;gap:5px;min-width:0}
+label.field>span{font-size:12px;color:var(--muted)}
+input,select,textarea{font:14px "JetBrains Mono","Fira Code","Courier New",monospace;color:var(--text);background:var(--input);border:1px solid var(--line);border-radius:9px;padding:8px 10px;min-width:0;width:100%}
+input:focus,select:focus,textarea:focus{border-color:var(--amber);outline:none}
+input[type=checkbox]{width:18px;height:18px;accent-color:var(--amber);padding:0;flex:none}
+select{font-family:system-ui,sans-serif;width:auto}
+textarea{min-height:58px;resize:vertical}
+.rng{width:110px}
+.ins{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:8px;margin-top:12px}
+.ein{display:grid;grid-template-columns:30px 84px 1fr;gap:6px;align-items:center}
+.ein>span{font-size:11px;color:var(--muted);font-weight:600}
+.ein .len{padding:8px 6px;color:var(--violet)}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chip{font:12px system-ui,sans-serif;border-radius:999px;padding:4px 11px;border:1px solid var(--line);background:var(--input);color:var(--muted)}
+.chip b{font-family:"JetBrains Mono",monospace;color:var(--text);margin-left:4px}
+.chip.up{border-color:rgba(34,197,94,.45);color:var(--up)}
+.chip.am{border-color:rgba(251,191,36,.5);color:var(--amber)}
+.banner{padding:12px 14px;border-radius:12px;font:600 13px/1.6 "JetBrains Mono",monospace;display:none;background:linear-gradient(90deg,rgba(251,191,36,.16),rgba(167,139,250,.12));border:1px solid rgba(251,191,36,.6);color:var(--amber)}
+.banner.show{display:block}
+.formula{font:13px/1.7 "JetBrains Mono",monospace;background:var(--input);border:1px dashed var(--line);border-radius:10px;padding:10px 12px;color:var(--cyan);overflow-x:auto;white-space:nowrap}
+.kchips{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.kchip{font:12px "JetBrains Mono",monospace;background:var(--input);border:1px solid var(--line);border-radius:8px;padding:4px 9px;color:var(--muted)}
+.kchip b{color:var(--violet);font-weight:600}
+.ladder-wrap{background:#0A1220;border:1px solid var(--line);border-radius:12px;overflow:hidden}
+svg.ladder{width:100%;height:auto;display:block}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--muted);margin-top:10px}
+.legend span{display:inline-flex;align-items:center;gap:7px}
+.legend i{display:inline-block;width:22px;height:3px;border-radius:2px}
+.sw{display:inline-block;width:16px;height:12px;border-radius:3px}
+.lg-up{background:var(--up)}.lg-dn{background:var(--down)}
+.lg-far{background:repeating-linear-gradient(90deg,#64748B 0 5px,transparent 5px 8px)}
+.lg-cl{background:repeating-linear-gradient(90deg,var(--amber) 0 6px,transparent 6px 9px)}
+table{width:100%;border-collapse:separate;border-spacing:0;font:14px "JetBrains Mono","Courier New",monospace;font-variant-numeric:tabular-nums}
+th,td{padding:9px 8px;border-bottom:1px solid var(--line);text-align:right}
+th:first-child,td:first-child{text-align:left}
+th{color:var(--muted);font:600 11px system-ui,sans-serif;text-transform:uppercase;letter-spacing:.08em}
+tr.clk{cursor:pointer}
+tr.clk:hover{background:rgba(251,191,36,.05)}
+tr.clk:hover td:first-child{color:var(--amber)}
+tr.far td{color:var(--gray)}
+.pill{display:inline-block;font:600 11px system-ui,sans-serif;border-radius:999px;padding:3px 10px;border:1px solid currentColor;white-space:nowrap}
+.p-up{color:var(--up)}.p-dn{color:var(--down)}.p-far{color:var(--gray)}.p-bad{color:var(--amber)}
+.scroll{overflow:auto;border-radius:10px;border:1px solid var(--line);max-height:65vh}
+#panels .mx{font-size:11px;width:auto;min-width:100%}
+.mx th,.mx td{min-width:62px;text-align:center;padding:7px 4px;border-bottom:1px solid #111B2D;border-right:1px solid #111B2D}
+.mx th{background:var(--card2);color:var(--muted);font-weight:600;position:sticky;top:0;z-index:2}
+.mx th.rh,.mx td.rh{position:sticky;left:0;z-index:1;background:var(--card2);color:var(--violet);font-weight:600;text-align:left}
+.mx th.rh{z-index:3}
+.mx td.c{cursor:pointer;color:var(--text)}
+.mx td.c:hover{outline:1px solid var(--amber);outline-offset:-1px}
+.mx td.up-c{background:rgba(34,197,94,.2);color:#86efac;font-weight:600}
+.mx td.dn-c{background:rgba(244,63,94,.2);color:#fda4af;font-weight:600}
+.mx td.far-c{color:var(--gray)}
+.mx td.na{color:#2a3850}
+.mx td.diag{background:#0A1220;color:#2A3850}
+.btn{font:600 13px system-ui,sans-serif;color:#111;background:linear-gradient(135deg,var(--amber),var(--amber2));border:0;border-radius:10px;padding:10px 16px;cursor:pointer}
+.btn.ghost{color:var(--amber);background:transparent;border:1px solid var(--line);padding:8px 12px;font-size:12px}
+.btnrow{display:flex;gap:10px;flex-wrap:wrap}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--amber);color:#111;padding:9px 16px;border-radius:10px;font-weight:600;font-size:13px;opacity:0;transition:opacity .2s;pointer-events:none;max-width:90vw;text-align:center;z-index:9}
+.toast.show{opacity:1}
+[hidden]{display:none!important}
+@media (max-width:520px){.tab{font-size:12px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="brand">
+    <div class="logo">Σ</div>
+    <div>
+      <h1>EMA Crossover Matrix · 3 Systems</h1>
+      <div class="sub">EMA मान डालें, बाकी सब अपने-आप। यह सिर्फ़ गणित है, कोई पूर्वानुमान नहीं।</div>
+    </div>
+  </header>
+
+  <nav class="tabs" role="tablist">
+    <button class="tab" data-sys="m12" role="tab">12 × 12 · 12 → 144</button>
+    <button class="tab" data-sys="m6" role="tab">13 · 21 · 33 · 50 · 100 · 200</button>
+    <button class="tab" data-sys="m3" role="tab">12 · 144 · 1440</button>
+  </nav>
+
+  <section class="card">
+    <div class="card-h">
+      <span class="label">दायरा (Close से अधिकतम दूरी %)</span>
+      <div class="row">
+        <select id="rangePreset" aria-label="दायरा प्रीसेट">
+          <option value="0.5">0.5%</option>
+          <option value="1">1%</option>
+          <option value="2">2%</option>
+          <option value="3">3%</option>
+          <option value="5" selected>5%</option>
+          <option value="10">10%</option>
+        </select>
+        <input id="range" class="rng" type="number" min="0.5" max="10" step="0.1" value="5" inputmode="decimal" aria-label="दायरा % (0.5 से 10)">
+      </div>
+    </div>
+    <p class="msg">इस दायरे से बाहर के लेवल matrix, ladder और list से छुप जाते हैं। ACTIVE का मतलब हमेशा Close के ±0.5% के भीतर।</p>
+  </section>
+
+  <div id="panels"></div>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+/* ===PURE-START=== */
+const kOf = L => 2 / (L + 1);
+// f = छोटा L (fast), s = बड़ा L (slow). P = वह price जिस पर एक step के बाद दोनों EMA बराबर होंगे.
+function computePair(f, s, C) {
+  const label = `${f.L} × ${s.L}`;
+  if (f.L === s.L || Math.abs(f.L - s.L) < 2) return {label, status: 'INVALID', note: 'समान / बहुत पास की लंबाई'};
+  const k1 = kOf(f.L), k2 = kOf(s.L);
+  if (Math.abs(k1 - k2) < 0.0005) return {label, status: 'INVALID', note: 'k लगभग बराबर'};
+  const P = ((1 - k2) * s.E - (1 - k1) * f.E) / (k1 - k2);
+  if (!Number.isFinite(P) || P <= 0) return {label, status: 'OUT', note: 'ऋणात्मक / पहुँच से बाहर'};
+  const diff = P - C, pct = Math.abs(diff) / C * 100;
+  if (pct > 10) return {label, status: 'OUT', note: '10% से दूर'};
+  return {label, P, diff, pct, dir: diff > 0 ? 'UP' : 'DOWN', status: pct <= 0.5 ? 'ACTIVE' : 'FAR'};
+}
+// rows: [{L, E, idx}]
+function evaluate(rows, C) {
+  const res = [];
+  for (let a = 0; a < rows.length; a++) for (let b = a + 1; b < rows.length; b++) {
+    let f = rows[a], s = rows[b];
+    if (f.L > s.L) { [f, s] = [s, f]; }
+    const r = computePair(f, s, C);
+    r.i = Math.min(rows[a].idx, rows[b].idx);
+    r.j = Math.max(rows[a].idx, rows[b].idx);
+    res.push(r);
+  }
+  const act = res.filter(r => r.status === 'ACTIVE');
+  const up = act.filter(r => r.dir === 'UP').sort((x, y) => x.P - y.P)[0];
+  const dn = act.filter(r => r.dir === 'DOWN').sort((x, y) => y.P - x.P)[0];
+  return {res, squeeze: up && dn ? {top: up.P, bottom: dn.P, width: up.P - dn.P} : null};
+}
+/* ===PURE-END=== */
+
+/* ===================== UI ===================== */
+const $ = id => document.getElementById(id);
+const SYS = {
+  m12: {title: 'EMA 12 × 12 (12 → 144)', lengths: [12,24,36,48,60,72,84,96,108,120,132,144]},
+  m6:  {title: 'EMA 13 · 21 · 33 · 50 · 100 · 200', lengths: [13,21,33,50,100,200]},
+  m3:  {title: 'EMA 12 · 144 · 1440', lengths: [12,144,1440]},
+};
+const fmt = (v, d = 2) => Number.isFinite(v) ? v.toLocaleString('en-IN', {minimumFractionDigits: d, maximumFractionDigits: d}) : '—';
+const plain = (v, d = 2) => Number.isFinite(v) ? v.toFixed(d) : '—';
+const sgn = v => (v > 0 ? '+' : '') + fmt(v);
+const toNum = s => { const t = String(s ?? '').replace(/,/g, '').trim(); return t === '' ? NaN : Number(t); };
+
+let CUR = 'm12';
+let RANGE = 5;
+const ST = {};   // ST[key] = {close, lengths, emas}
+const LAST = {}; // LAST[key] = computed results
+
+/* ---------- storage ---------- */
+function loadSys(key) {
+  const def = {close: NaN, lengths: [...SYS[key].lengths], emas: SYS[key].lengths.map(() => NaN)};
+  try {
+    const d = JSON.parse(localStorage.getItem('ema_sys3_' + key));
+    if (d && Array.isArray(d.lengths) && d.lengths.length === def.lengths.length && Array.isArray(d.emas)) {
+      return {close: toNumSafe(d.close), lengths: d.lengths.map(Number), emas: d.emas.map(toNumSafe)};
+    }
+  } catch (e) {}
+  return def;
+}
+function toNumSafe(x) { return (x === null || x === undefined || x === '') ? NaN : Number(x); }
+function saveSys(key) { try { localStorage.setItem('ema_sys3_' + key, JSON.stringify(ST[key])); } catch (e) {} }
+function loadRange() {
+  try { const v = parseFloat(localStorage.getItem('ema_sys3_range')); if (v >= 0.5 && v <= 10) RANGE = v; } catch (e) {}
+}
+function saveRange() { try { localStorage.setItem('ema_sys3_range', String(RANGE)); } catch (e) {} }
+
+/* ---------- toast / copy / download ---------- */
+function toast(msg) {
+  const t = $('toast'); t.textContent = msg; t.classList.add('show');
+  clearTimeout(toast._h); toast._h = setTimeout(() => t.classList.remove('show'), 1300);
+}
+function copyText(text, okMsg = 'कॉपी हो गया ✓') {
+  const fallback = () => {
+    const ta = document.createElement('textarea');
+    ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+    document.body.appendChild(ta); ta.select();
+    let ok = false; try { ok = document.execCommand('copy'); } catch (e) {}
+    ta.remove(); toast(ok ? okMsg : 'Select करके copy करें');
+  };
+  if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(text).then(() => toast(okMsg), fallback);
+  else fallback();
+}
+
+/* ---------- panel DOM ---------- */
+function buildPanels() {
+  $('panels').innerHTML = Object.keys(SYS).map(key => `
+  <div class="panel" data-key="${key}" hidden style="display:grid;gap:14px">
+    <section class="card">
+      <div class="card-h"><span class="label">Inputs · ${SYS[key].title}</span></div>
+      <label class="field"><span>Closing Price (ज़रूरी)</span><input class="close-in" inputmode="decimal" placeholder="जैसे 27138.3" autocomplete="off"></label>
+      <div class="ins"></div>
+      <div style="margin-top:14px"><textarea class="paste" placeholder="या एक साथ पेस्ट करें: Closing + EMA मान (क्रम में)"></textarea></div>
+      <p class="msg">पेस्ट में पहला नंबर Closing माना जाता है, अगर कुल नंबर EMA से एक ज़्यादा हों। EMA की लंबाई (बैंगनी) भी बदल सकते हैं।</p>
+      <p class="warn msg-state"></p>
+      <div class="btnrow" style="margin-top:10px">
+        <button class="btn ghost" data-act="copyNum">Numbers कॉपी (एक लाइन)</button>
+        <button class="btn ghost" data-act="clear">सब खाली करें</button>
+      </div>
+    </section>
+
+    <div class="chips"></div>
+    <div class="banner sq"></div>
+
+    <section class="card">
+      <div class="card-h"><span class="label">गणित</span></div>
+      <div class="formula">P = [ E_slow·(1−k₂) − E_fast·(1−k₁) ] / (k₁ − k₂)&nbsp;&nbsp;&nbsp;k = 2 / (L + 1)&nbsp;&nbsp;&nbsp;Active: |P − Close| ≤ 0.5%</div>
+      <div class="kchips"></div>
+    </section>
+
+    <section class="card">
+      <div class="card-h"><span class="label">Price Ladder · Close बनाम Crossover (दायरे के भीतर)</span>
+        <button class="btn ghost" data-act="png">PNG सेव</button></div>
+      <div class="ladder-wrap"><svg class="ladder" viewBox="0 0 720 160" role="img" aria-label="Price ladder"></svg></div>
+      <div class="legend">
+        <span><i class="lg-up"></i>Active ↑</span><span><i class="lg-dn"></i>Active ↓</span>
+        <span><i class="lg-far"></i>Far</span><span><i class="lg-cl"></i>Close</span>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="card-h"><span class="label">Crossover Matrix</span><span class="label">सेल पर क्लिक = कॉपी</span></div>
+      <div class="scroll"><table class="mx"></table></div>
+      <div class="legend">
+        <span><i class="sw" style="background:rgba(34,197,94,.35)"></i>ACTIVE ↑</span>
+        <span><i class="sw" style="background:rgba(244,63,94,.35)"></i>ACTIVE ↓</span>
+        <span><i class="sw" style="background:#111B2D"></i>FAR</span>
+        <span><i class="sw" style="background:#0A1220"></i>दायरे के बाहर / खाली</span>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="card-h">
+        <span class="label">सभी पेयर्स (कीमत के क्रम में)</span>
+        <div class="row">
+          <select class="flt" aria-label="फ़िल्टर">
+            <option value="ALL">सभी</option>
+            <option value="ACTIVE">सिर्फ़ ACTIVE</option>
+            <option value="BULL">Bullish लेवल (ऊपर)</option>
+            <option value="BEAR">Bearish लेवल (नीचे)</option>
+          </select>
+        </div>
+      </div>
+      <div class="scroll" style="max-height:60vh">
+        <table><thead><tr><th>जोड़ी</th><th>क्रॉसओवर</th><th>दूरी pts</th><th>दूरी %</th><th>स्टेटस</th></tr></thead>
+        <tbody class="pairs"></tbody></table>
+      </div>
+      <p class="msg hidden-note"></p>
+    </section>
+
+    <section class="card">
+      <div class="btnrow">
+        <button class="btn" data-act="report">📋 पूरी रिपोर्ट कॉपी करें</button>
+      </div>
+      <p class="msg">रिपोर्ट में सभी इनपुट और सभी पेयर्स (दायरे के बाहर वाले भी) होते हैं।</p>
+    </section>
+  </div>`).join('');
+}
+function panel(key) { return document.querySelector(`.panel[data-key="${key}"]`); }
+
+function renderInputs(key) {
+  const P = panel(key), st = ST[key];
+  P.querySelector('.close-in').value = Number.isFinite(st.close) ? st.close : '';
+  P.querySelector('.ins').innerHTML = st.lengths.map((L, i) =>
+    `<div class="ein"><span>${i + 1}</span>` +
+    `<input class="len" data-i="${i}" type="number" min="1" value="${L}" aria-label="EMA ${i + 1} लंबाई">` +
+    `<input class="val" data-i="${i}" inputmode="decimal" placeholder="EMA मान" value="${Number.isFinite(st.emas[i]) ? st.emas[i] : ''}"></div>`
+  ).join('');
+}
+
+/* ---------- render ---------- */
+function renderK(key) {
+  panel(key).querySelector('.kchips').innerHTML = ST[key].lengths
+    .map(L => `<span class="kchip">L=<b>${L}</b> &nbsp;k=${kOf(L).toFixed(5)}</span>`).join('');
+}
+function renderLadder(svg, C, pts) {
+  svg.setAttribute('font-family', 'JetBrains Mono, Courier New, monospace');
+  if (!(C > 0) || !pts.length) {
+    svg.setAttribute('viewBox', '0 0 720 160');
+    svg.innerHTML = `<text x="360" y="84" text-anchor="middle" font-size="13" fill="#7D8BA6" font-family="system-ui, sans-serif">Close और दायरे में कम से कम एक लेवल होगा तो ladder दिखेगा</text>`;
+    return;
+  }
+  const W = 720, top = 46, bottom = 30, plotL = 236, plotR = 556;
+  const H = Math.max(360, top + bottom + pts.length * 24);
+  const prices = [C, ...pts.map(r => r.P)];
+  let lo = Math.min(...prices), hi = Math.max(...prices);
+  const pad = Math.max((hi - lo) * 0.08, C * 0.0015);
+  lo -= pad; hi += pad;
+  const y = p => top + (hi - p) / (hi - lo) * (H - top - bottom);
+  const LC = {UP: '#22C55E', DN: '#F43F5E', FAR: '#64748B', CL: '#FBBF24', GRID: '#16223A', TXT: '#4E5B75'};
+  const col = r => r.status === 'ACTIVE' ? (r.dir === 'UP' ? LC.UP : LC.DN) : LC.FAR;
+  const niceStep = range => {
+    const raw = range / 6, p = Math.pow(10, Math.floor(Math.log10(raw))), f = raw / p;
+    return (f < 1.5 ? 1 : f < 3 ? 2 : f < 7 ? 5 : 10) * p;
+  };
+  const relax = (items, gap, minY, maxY) => {
+    items.sort((a, b) => a.y - b.y);
+    let prev = -Infinity;
+    items.forEach(it => { it.t = Math.max(it.y, prev + gap); prev = it.t; });
+    let next = Infinity;
+    for (let i = items.length - 1; i >= 0; i--) { const it = items[i]; it.t = Math.min(it.t, next - gap); next = it.t; }
+    items.forEach(it => { it.t = Math.max(minY, Math.min(maxY, it.t)); });
+    return items;
+  };
+  let s = `<rect width="${W}" height="${H}" fill="#0A1220"/>`;
+  s += `<text x="18" y="26" font-size="11" fill="#7D8BA6" letter-spacing="1.6">PRICE LADDER · CLOSE vs CROSSOVER</text>`;
+  s += `<text x="${W - 18}" y="26" font-size="11" fill="#FBBF24" text-anchor="end">दायरा ±${RANGE}%</text>`;
+  const step = niceStep(hi - lo);
+  for (let k = Math.ceil(lo / step); k * step <= hi; k++) {
+    const v = k * step, yy = y(v);
+    s += `<line x1="${plotL}" x2="${plotR}" y1="${yy}" y2="${yy}" stroke="${LC.GRID}"/>`;
+    s += `<text x="18" y="${yy + 4}" font-size="10" fill="${LC.TXT}">${fmt(v, 0)}</text>`;
+  }
+  const yb1 = y(C * 1.005), yb2 = y(C * 0.995);
+  s += `<rect x="${plotL}" y="${Math.min(yb1, yb2)}" width="${plotR - plotL}" height="${Math.abs(yb2 - yb1)}" fill="rgba(251,191,36,.08)"/>`;
+  const yc = y(C);
+  s += `<line x1="${plotL}" x2="${plotR}" y1="${yc}" y2="${yc}" stroke="${LC.CL}" stroke-width="2" stroke-dasharray="7 4"/>`;
+  const left = pts.map(r => ({y: y(r.P), text: r.label, col: col(r), bold: false}));
+  left.push({y: yc, text: `Close ${fmt(C)}`, col: LC.CL, bold: true});
+  relax(left, 17, top, H - bottom);
+  const right = pts.map(r => ({y: y(r.P), text: fmt(r.P), col: col(r), bold: r.status === 'ACTIVE'}));
+  relax(right, 16, top, H - bottom);
+  pts.forEach(r => {
+    const c = col(r), yy = y(r.P);
+    const dash = r.status === 'FAR' ? ' stroke-dasharray="4 4"' : '';
+    s += `<g><title>${r.label}: ${fmt(r.P)} · ${sgn(r.diff)} pts (${r.pct.toFixed(2)}%) · ${r.status}</title>`
+       + `<line x1="${plotL}" x2="${plotR}" y1="${yy}" y2="${yy}" stroke="${c}" stroke-width="${r.status === 'ACTIVE' ? 2.2 : 1.3}"${dash}/>`
+       + `<circle cx="${plotR}" cy="${yy}" r="${r.status === 'ACTIVE' ? 4.5 : 3.5}" fill="${c}"/></g>`;
+  });
+  left.forEach(it => {
+    if (Math.abs(it.t - it.y) > 3) s += `<line x1="${plotL - 10}" y1="${it.t}" x2="${plotL}" y2="${it.y}" stroke="${it.col}" stroke-width="0.8" opacity=".5"/>`;
+    s += `<text x="${plotL - 16}" y="${it.t + 4}" text-anchor="end" font-size="11" fill="${it.col}" font-weight="${it.bold ? 700 : 500}">${it.text}</text>`;
+  });
+  right.forEach(it => {
+    if (Math.abs(it.t - it.y) > 3) s += `<line x1="${plotR}" y1="${it.y}" x2="${plotR + 10}" y2="${it.t}" stroke="${it.col}" stroke-width="0.8" opacity=".5"/>`;
+    s += `<text x="${plotR + 16}" y="${it.t + 4}" font-size="11" fill="${it.col}" font-weight="${it.bold ? 700 : 500}">${it.text}</text>`;
+  });
+  s += `<text x="18" y="${H - 10}" font-size="10" fill="${LC.TXT}">Arithmetic only · not a forecast</text>`;
+  svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
+  svg.innerHTML = s;
+}
+function renderMatrix(key, res) {
+  const lens = ST[key].lengths, n = lens.length;
+  const map = {};
+  res.forEach(r => { map[r.i + '-' + r.j] = r; });
+  let body = '';
+  for (let i = 0; i < n; i++) {
+    body += `<tr><td class="rh">${lens[i]}</td>`;
+    for (let j = 0; j < n; j++) {
+      if (i === j) { body += '<td class="diag">·</td>'; continue; }
+      const r = map[Math.min(i, j) + '-' + Math.max(i, j)];
+      if (!r || r.P === undefined || r.pct > RANGE) {
+        const note = r ? r.note || `दायरे के बाहर (${r.pct !== undefined ? r.pct.toFixed(2) + '%' : ''})` : '';
+        body += `<td class="na" title="${note}">—</td>`;
+        continue;
+      }
+      const cls = r.status === 'ACTIVE' ? (r.dir === 'UP' ? 'up-c' : 'dn-c') : 'far-c';
+      const tip = `${r.label} · ${plain(r.P)} · ${sgn(r.diff)} pts (${r.pct.toFixed(2)}%) · ${r.status}`;
+      body += `<td class="c ${cls}" data-copy="${r.P.toFixed(2)}" data-name="कॉपी ✓" title="${tip}">${fmt(r.P, 1)}</td>`;
+    }
+    body += '</tr>';
+  }
+  const head = '<tr><th class="rh">EMA ↓ / →</th>' + lens.map(L => `<th>${L}</th>`).join('') + '</tr>';
+  panel(key).querySelector('.mx').innerHTML = `<thead>${head}</thead><tbody>${body}</tbody>`;
+}
+function renderPairs(key, vis) {
+  const P = panel(key), f = P.querySelector('.flt').value;
+  const list = vis.filter(r => {
+    if (f === 'ACTIVE') return r.status === 'ACTIVE';
+    if (f === 'BULL') return r.dir === 'UP';
+    if (f === 'BEAR') return r.dir === 'DOWN';
+    return true;
+  }).sort((x, y) => x.P - y.P);
+  P.querySelector('.pairs').innerHTML = list.map(r => {
+    const cls = r.status === 'ACTIVE' ? (r.dir === 'UP' ? 'p-up' : 'p-dn') : 'p-far';
+    const arrow = r.status === 'ACTIVE' ? (r.dir === 'UP' ? ' ↑' : ' ↓') : '';
+    return `<tr class="clk${r.status === 'FAR' ? ' far' : ''}" data-copy="${r.P.toFixed(2)}" data-name="${r.label} कॉपी ✓">` +
+      `<td>${r.label}</td><td>${fmt(r.P)}</td><td>${sgn(r.diff)}</td><td>${r.pct.toFixed(2)}%</td>` +
+      `<td><span class="pill ${cls}">${r.status}${arrow}</span></td></tr>`;
+  }).join('') || '<tr><td colspan="5" class="msg">इस फ़िल्टर / दायरे में कोई पेयर नहीं।</td></tr>';
+}
+
+function render(key) {
+  const P = panel(key), st = ST[key], C = st.close;
+  renderK(key);
+  const rows = st.lengths.map((L, idx) => ({L, E: st.emas[idx], idx})).filter(r => Number.isFinite(r.E) && r.E > 0);
+  const stateEl = P.querySelector('.msg-state');
+  if (!(C > 0) || rows.length < 2) {
+    LAST[key] = null;
+    stateEl.textContent = !(C > 0) ? 'Closing Price डालें।' : 'कम से कम 2 EMA मान डालें।';
+    P.querySelector('.chips').innerHTML = '';
+    P.querySelector('.sq').classList.remove('show');
+    renderLadder(P.querySelector('svg.ladder'), NaN, []);
+    P.querySelector('.mx').innerHTML = '';
+    P.querySelector('.pairs').innerHTML = '';
+    P.querySelector('.hidden-note').textContent = '';
+    return;
+  }
+  stateEl.textContent = '';
+  const {res, squeeze} = evaluate(rows, C);
+  const vis = res.filter(r => r.P !== undefined && r.pct <= RANGE);
+  LAST[key] = {C, res, vis, squeeze, rows};
+  const cnt = {ACTIVE: res.filter(r => r.status === 'ACTIVE').length, FAR: vis.filter(r => r.status === 'FAR').length,
+                invalid: res.filter(r => r.status === 'INVALID').length};
+  cnt.hidden = res.length - cnt.ACTIVE - cnt.FAR - cnt.invalid;
+  P.querySelector('.chips').innerHTML = `
+    <span class="chip up">ACTIVE<b>${cnt.ACTIVE}</b></span>
+    <span class="chip">FAR (दायरे में)<b>${cnt.FAR}</b></span>
+    <span class="chip am">दायरे से बाहर<b>${cnt.hidden}</b></span>
+    <span class="chip">INVALID<b>${cnt.invalid}</b></span>
+    <span class="chip ${squeeze ? 'am' : ''}">Squeeze<b>${squeeze ? 'YES' : 'NO'}</b></span>`;
+  const sq = P.querySelector('.sq');
+  if (squeeze) {
+    sq.textContent = `RIBBON BOX SQUEEZE  ▲ Box Top (Buy Stop) ${fmt(squeeze.top)}   ▼ Box Bottom (Sell Stop) ${fmt(squeeze.bottom)}   ↔ Width ${fmt(squeeze.width)} pts`;
+    sq.classList.add('show');
+  } else { sq.textContent = ''; sq.classList.remove('show'); }
+  renderLadder(P.querySelector('svg.ladder'), C, vis);
+  renderMatrix(key, res);
+  renderPairs(key, vis);
+  P.querySelector('.hidden-note').textContent = `दायरे से बाहर ${cnt.hidden} पेयर छुपे हैं (दायरा ±${RANGE}%)।`;
+}
+
+/* ---------- report ---------- */
+function buildReport(key) {
+  const L = LAST[key];
+  if (!L) return '';
+  const now = new Date().toLocaleString('en-IN', {timeZone: 'Asia/Kolkata', dateStyle: 'medium', timeStyle: 'short'});
+  const out = [];
+  out.push(`EMA Crossover Report: ${SYS[key].title}`);
+  out.push(`Generated: ${now} IST`);
+  out.push(`Closing Price: ${plain(L.C)}`);
+  out.push(`Range filter: ±${RANGE}% of Close`);
+  out.push('');
+  out.push('EMA inputs (length = value, k):');
+  ST[key].lengths.forEach((n, i) => {
+    const E = ST[key].emas[i];
+    out.push(`  EMA ${n} = ${Number.isFinite(E) ? plain(E) : '-'}   (k = ${kOf(n).toFixed(5)})`);
+  });
+  out.push('');
+  out.push('All pairs sorted by Crossover price: Pair | Crossover | Diff pts | Diff % | Status');
+  [...L.res].filter(r => r.P !== undefined).sort((x, y) => x.P - y.P).forEach(r => {
+    const inR = r.pct <= RANGE ? '' : ' (outside range)';
+    out.push(`  ${r.label.padEnd(12)} | ${plain(r.P)} | ${(r.diff > 0 ? '+' : '') + plain(r.diff)} | ${(r.diff > 0 ? '+' : '') + r.pct.toFixed(2)}% | ${r.status}${r.status === 'ACTIVE' ? (r.dir === 'UP' ? ' UP' : ' DOWN') : ''}${inR}`);
+  });
+  out.push('');
+  out.push(L.squeeze
+    ? `Ribbon Squeeze: Box Top (Buy Stop) ${plain(L.squeeze.top)} | Box Bottom (Sell Stop) ${plain(L.squeeze.bottom)} | Width ${plain(L.squeeze.width)} pts`
+    : 'Ribbon Squeeze: none');
+  out.push('');
+  out.push('Note: Arithmetic only, not a forecast.');
+  return out.join('\n');
+}
+
+/* ---------- PNG ---------- */
+function downloadPNG(svg, filename) {
+  if (!svg.innerHTML.trim()) return toast('पहले ladder बनने दें');
+  const vb = svg.viewBox.baseVal, W = vb.width, H = vb.height;
+  const clone = svg.cloneNode(true);
+  clone.setAttribute('xmlns', 'http://www.w3.org/2000/svg');
+  clone.setAttribute('width', W); clone.setAttribute('height', H);
+  const xml = new XMLSerializer().serializeToString(clone);
+  const img = new Image();
+  img.onload = () => {
+    const scale = 2, c = document.createElement('canvas');
+    c.width = W * scale; c.height = H * scale;
+    const ctx = c.getContext('2d');
+    ctx.scale(scale, scale);
+    ctx.drawImage(img, 0, 0, W, H);
+    c.toBlob(b => {
+      if (!b) return toast('PNG नहीं बन पाया');
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(b); a.download = filename;
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+      toast('PNG सेव हो रहा है ✓');
+    }, 'image/png');
+  };
+  img.onerror = () => toast('PNG नहीं बन पाया');
+  img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(xml);
+}
+
+/* ---------- switching & events ---------- */
+function showSys(key) {
+  CUR = key;
+  try { localStorage.setItem('ema_sys3_tab', key); } catch (e) {}
+  document.querySelectorAll('.tab').forEach(b => {
+    const on = b.dataset.sys === key;
+    b.classList.toggle('active', on); b.setAttribute('aria-selected', on);
+  });
+  document.querySelectorAll('.panel').forEach(p => { p.hidden = p.dataset.key !== key; });
+}
+function renderAll() { Object.keys(SYS).forEach(render); }
+
+document.querySelectorAll('.tab').forEach(b => b.addEventListener('click', () => showSys(b.dataset.sys)));
+
+document.getElementById('panels').addEventListener('input', e => {
+  const panelEl = e.target.closest('.panel'); if (!panelEl) return;
+  const key = panelEl.dataset.key, st = ST[key], t = e.target;
+  if (t.classList.contains('paste')) {
+    const N = st.lengths.length;
+    const nums = (t.value.replace(/,/g, '').match(/-?\d+(\.\d+)?/g) || []).map(Number);
+    if (!nums.length) return;
+    let emas = nums.slice(0, N);
+    if (nums.length === N + 1) { st.close = nums[0]; emas = nums.slice(1); }
+    st.emas = st.lengths.map((_, i) => i < emas.length ? emas[i] : NaN);
+    renderInputs(key);
+  } else if (t.classList.contains('close-in')) {
+    st.close = toNum(t.value);
+  } else if (t.classList.contains('val')) {
+    st.emas[+t.dataset.i] = toNum(t.value);
+  } else if (t.classList.contains('len')) {
+    const L = parseInt(t.value, 10);
+    st.lengths[+t.dataset.i] = Number.isFinite(L) ? L : st.lengths[+t.dataset.i];
+  } else return;
+  saveSys(key); render(key);
+});
+document.getElementById('panels').addEventListener('change', e => {
+  const panelEl = e.target.closest('.panel'); if (!panelEl) return;
+  if (e.target.classList.contains('flt') && LAST[panelEl.dataset.key]) renderPairs(panelEl.dataset.key, LAST[panelEl.dataset.key].vis);
+});
+document.getElementById('panels').addEventListener('click', e => {
+  const btn = e.target.closest('[data-act]');
+  if (!btn) return;
+  const panelEl = btn.closest('.panel'), key = panelEl.dataset.key, st = ST[key];
+  const act = btn.dataset.act;
+  if (act === 'clear') {
+    st.close = NaN; st.emas = st.lengths.map(() => NaN);
+    saveSys(key); renderInputs(key); render(key);
+  } else if (act === 'copyNum') {
+    const parts = [st.close, ...st.emas].map(v => Number.isFinite(v) ? v.toFixed(1) : '');
+    copyText(parts.join(' '), 'Numbers कॉपी ✓');
+  } else if (act === 'report') {
+    if (!LAST[key]) return toast('पहले Closing और कम से कम 2 EMA भरें');
+    copyText(buildReport(key), 'रिपोर्ट कॉपी हो गई ✓');
+  } else if (act === 'png') {
+    downloadPNG(panelEl.querySelector('svg.ladder'), `ema-${key}-ladder.png`);
+  }
+});
+document.addEventListener('click', e => {
+  const c = e.target.closest('[data-copy]');
+  if (c) copyText(c.dataset.copy, c.dataset.name || 'कॉपी हो गया ✓');
+});
+
+function setRange(v) {
+  const n = parseFloat(v);
+  if (!(n >= 0.5 && n <= 10)) return;
+  RANGE = n; saveRange();
+  $('range').value = n;
+  const pre = $('rangePreset');
+  pre.value = [...pre.options].some(o => parseFloat(o.value) === n) ? String(n) : pre.value;
+  renderAll();
+}
+$('rangePreset').addEventListener('change', e => setRange(e.target.value));
+$('range').addEventListener('input', e => {
+  const n = parseFloat(e.target.value);
+  if (n >= 0.5 && n <= 10) { RANGE = n; saveRange(); renderAll(); }
+});
+
+/* ---------- init ---------- */
+loadRange();
+$('range').value = RANGE;
+[...$('rangePreset').options].forEach(o => { o.selected = parseFloat(o.value) === RANGE; });
+buildPanels();
+Object.keys(SYS).forEach(k => { ST[k] = loadSys(k); renderInputs(k); });
+renderAll();
+let startKey = 'm12';
+try { if (SYS[localStorage.getItem('ema_sys3_tab')]) startKey = localStorage.getItem('ema_sys3_tab'); } catch (e) {}
+showSys(startKey);
+</script>
+</body>
+</html>

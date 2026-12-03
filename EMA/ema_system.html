@@ -1,0 +1,1169 @@
+<!doctype html>
+<html lang="hi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>EMA Scanner + Crossover System</title>
+<style>
+:root{--bg:#070B14;--card:#0E1523;--card2:#111B2D;--line:#1D2A41;--text:#E8EEF8;--muted:#7D8BA6;--amber:#FBBF24;--amber2:#F59E0B;--up:#22C55E;--down:#F43F5E;--gray:#64748B;--cyan:#38BDF8;--violet:#A78BFA;--input:#0A1220}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:radial-gradient(1200px 500px at 10% -10%,#132040 0%,transparent 60%),radial-gradient(900px 400px at 110% 0%,#1d1438 0%,transparent 55%),var(--bg);color:var(--text);font:14px/1.5 Inter,system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans Devanagari",sans-serif;padding:18px 14px 70px;min-height:100vh}
+.wrap{max-width:980px;margin:0 auto;display:grid;gap:14px}
+.brand{display:flex;align-items:center;gap:12px}
+.logo{width:38px;height:38px;border-radius:11px;background:linear-gradient(135deg,var(--amber),var(--violet));display:grid;place-items:center;color:#111;font-weight:800;font-family:"JetBrains Mono",monospace;flex:none}
+h1{font-size:18px;margin:0;font-weight:700}
+.sub{color:var(--muted);font-size:12px;margin-top:1px}
+.tabs{display:grid;grid-template-columns:1fr 1fr;gap:6px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:5px}
+.tab{font:inherit;color:var(--muted);background:transparent;border:0;border-radius:8px;padding:10px 8px;cursor:pointer;font-weight:600}
+.tab.active{background:linear-gradient(135deg,rgba(251,191,36,.18),rgba(167,139,250,.18));color:var(--amber);box-shadow:inset 0 0 0 1px rgba(251,191,36,.35)}
+:focus-visible{outline:2px solid var(--amber);outline-offset:2px}
+.card{background:linear-gradient(180deg,var(--card2),var(--card));border:1px solid var(--line);border-radius:14px;padding:16px;min-width:0;box-shadow:0 10px 30px -18px rgba(0,0,0,.6)}
+.card-h{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px;flex-wrap:wrap}
+.label{font-size:11px;text-transform:uppercase;letter-spacing:.1em;color:var(--muted)}
+.step{display:inline-grid;place-items:center;width:20px;height:20px;border-radius:50%;background:var(--amber);color:#111;font:700 11px system-ui,sans-serif;margin-right:7px;vertical-align:1px}
+.msg{color:var(--muted);font-size:12px;margin:8px 0 0}
+.hint{color:var(--muted);font-size:12px;margin-top:6px}
+.ok{color:var(--up)}
+.warn{color:var(--amber)}
+#status{font-size:13px;min-height:1.4em;margin:10px 0 0;line-height:1.5}
+input,select,textarea{font:14px "JetBrains Mono","Fira Code","Courier New",monospace;color:var(--text);background:var(--input);border:1px solid var(--line);border-radius:9px;padding:8px 10px;min-width:0;width:100%}
+input:focus,select:focus,textarea:focus{border-color:var(--amber);outline:none}
+input[type=file]{font-family:system-ui,sans-serif;color:var(--muted);padding:8px;font-size:13px}
+input[type=checkbox]{width:18px;height:18px;accent-color:var(--amber);padding:0;flex:none}
+select{font-family:system-ui,sans-serif;width:auto}
+textarea{min-height:58px;resize:vertical}
+img.preview{max-width:100%;max-height:260px;border-radius:10px;margin-top:10px;display:none;border:1px solid var(--line)}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.lbl-inline{margin:0;font-size:12px;color:var(--muted);display:inline-flex;align-items:center;gap:6px}
+table{width:100%;border-collapse:separate;border-spacing:0;font:14px "JetBrains Mono","Courier New",monospace;font-variant-numeric:tabular-nums}
+th,td{padding:9px 8px;border-bottom:1px solid var(--line);text-align:right}
+th:first-child,td:first-child{text-align:left}
+th{color:var(--muted);font:600 11px system-ui,sans-serif;text-transform:uppercase;letter-spacing:.08em}
+td input.val{width:160px;text-align:right}
+tr.close td:first-child{color:var(--amber);font-weight:700}
+tr.clk{cursor:pointer}
+tr.clk:hover{background:rgba(251,191,36,.05)}
+tr.clk:hover td:first-child{color:var(--amber)}
+tr.far td{color:var(--gray)}
+.muted{color:var(--muted);font-size:12px}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chip{font:12px system-ui,sans-serif;border-radius:999px;padding:4px 11px;border:1px solid var(--line);background:var(--input);color:var(--muted)}
+.chip b{font-family:"JetBrains Mono",monospace;color:var(--text);margin-left:4px}
+.chip.up{border-color:rgba(34,197,94,.45);color:var(--up)}
+.chip.am{border-color:rgba(251,191,36,.5);color:var(--amber)}
+.banner{padding:12px 14px;border-radius:12px;font:600 13px/1.6 "JetBrains Mono",monospace;display:none;background:linear-gradient(90deg,rgba(251,191,36,.16),rgba(167,139,250,.12));border:1px solid rgba(251,191,36,.6);color:var(--amber)}
+.banner.show{display:block}
+.formula{font:13px/1.7 "JetBrains Mono",monospace;background:var(--input);border:1px dashed var(--line);border-radius:10px;padding:10px 12px;color:var(--cyan);overflow-x:auto;white-space:nowrap}
+.kchips{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.kchip{font:12px "JetBrains Mono",monospace;background:var(--input);border:1px solid var(--line);border-radius:8px;padding:4px 9px;color:var(--muted)}
+.kchip b{color:var(--violet);font-weight:600}
+.ladder-wrap{background:#0A1220;border:1px solid var(--line);border-radius:12px;overflow:hidden}
+svg.ladder{width:100%;height:auto;display:block}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--muted);margin-top:10px}
+.legend span{display:inline-flex;align-items:center;gap:7px}
+.legend i{display:inline-block;width:22px;height:3px;border-radius:2px}
+.sw{display:inline-block;width:16px;height:12px;border-radius:3px}
+.lg-up{background:var(--up)}.lg-dn{background:var(--down)}
+.lg-far{background:repeating-linear-gradient(90deg,#64748B 0 5px,transparent 5px 8px)}
+.lg-cl{background:repeating-linear-gradient(90deg,var(--amber) 0 6px,transparent 6px 9px)}
+.pill{display:inline-block;font:600 11px system-ui,sans-serif;border-radius:999px;padding:3px 10px;border:1px solid currentColor;white-space:nowrap}
+.p-up{color:var(--up)}.p-dn{color:var(--down)}.p-far{color:var(--gray)}.p-bad{color:var(--amber)}
+.scroll{overflow:auto;border-radius:10px;border:1px solid var(--line);max-height:65vh}
+#mx{font-size:11px;width:auto;min-width:100%}
+#mx th,#mx td{min-width:62px;text-align:center;padding:7px 4px;border-bottom:1px solid #111B2D;border-right:1px solid #111B2D}
+#mx th{background:var(--card2);color:var(--muted);font-weight:600;position:sticky;top:0;z-index:2}
+#mx th.rh,#mx td.rh{position:sticky;left:0;z-index:1;background:var(--card2);color:var(--violet);font-weight:600;text-align:left}
+#mx th.rh{z-index:3}
+#mx td.c{cursor:pointer;color:var(--text)}
+#mx td.c:hover{outline:1px solid var(--amber);outline-offset:-1px}
+#mx td.up-c{background:rgba(34,197,94,.2);color:#86efac;font-weight:600}
+#mx td.dn-c{background:rgba(244,63,94,.2);color:#fda4af;font-weight:600}
+#mx td.far-c{color:var(--gray)}
+#mx td.na{color:#2a3850}
+#mx td.diag{background:#0A1220;color:#2A3850}
+.btn{font:600 13px system-ui,sans-serif;color:#111;background:linear-gradient(135deg,var(--amber),var(--amber2));border:0;border-radius:10px;padding:10px 16px;cursor:pointer;box-shadow:0 8px 20px -10px rgba(251,191,36,.7)}
+.btn.ghost{color:var(--amber);background:transparent;border:1px solid var(--line);box-shadow:none;padding:8px 12px;font-size:12px}
+.btn.danger{color:#fda4af;background:transparent;border:1px solid rgba(244,63,94,.45);box-shadow:none;padding:8px 12px;font-size:12px}
+.btn:active{transform:translateY(1px)}
+.btnrow{display:flex;gap:10px;flex-wrap:wrap}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--amber);color:#111;padding:9px 16px;border-radius:10px;font-weight:600;font-size:13px;opacity:0;transition:opacity .2s;pointer-events:none;box-shadow:0 12px 30px -10px rgba(0,0,0,.6);max-width:90vw;text-align:center;z-index:9}
+.toast.show{opacity:1}
+@media (prefers-reduced-motion:reduce){.toast{transition:none}}
+@media (max-width:520px){td input.val{width:110px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="brand">
+    <div class="logo">Σ</div>
+    <div>
+      <h1>EMA Scanner → Crossover System</h1>
+      <div class="sub">Screenshot अपलोड करें, EMA मान अपने-आप Crossover में पहुँचेंगे। यह सिर्फ़ गणित है, कोई पूर्वानुमान नहीं।</div>
+    </div>
+  </header>
+
+  <nav class="tabs" role="tablist">
+    <button class="tab" id="tab_s1" role="tab" data-scan="s1">EMA 12 · 24 … 144</button>
+    <button class="tab" id="tab_s2" role="tab" data-scan="s2">EMA 6 · 21 · 33 · 50 · 100 · 200</button>
+  </nav>
+
+  <!-- 1. Upload -->
+  <section class="card">
+    <div class="card-h">
+      <span class="label"><span class="step">1</span>TradingView Screenshot</span>
+      <label class="lbl-inline"><input type="checkbox" id="autoSave" checked> बिना flag वाला स्कैन अपने-आप save</label>
+    </div>
+    <input type="file" id="file" accept="image/*">
+    <img id="preview" class="preview" alt="screenshot preview">
+    <div id="status"></div>
+    <div class="hint">पहली बार OCR engine (~10 MB) internet से आता है, फिर browser उसे cache कर लेता है।</div>
+  </section>
+
+  <!-- 2. Values -->
+  <section class="card">
+    <div class="card-h"><span class="label"><span class="step">2</span>मान (Scanner से या हाथ से)</span></div>
+    <textarea id="paste" placeholder="Closing + EMA मान एक लाइन में, जैसे: 27138.3 27100.1 27090.5 ..."></textarea>
+    <p class="msg">पेस्ट करने पर पहला नंबर Closing माना जाता है (अगर कुल नंबर EMA से एक ज़्यादा हों)। कोई भी value बदलने पर crossover तुरंत बदलता है।</p>
+    <div style="margin-top:12px;overflow-x:auto">
+      <table>
+        <thead><tr><th>Field</th><th>Value</th><th>Status</th></tr></thead>
+        <tbody id="valRows"></tbody>
+      </table>
+    </div>
+    <div class="btnrow" style="margin-top:14px">
+      <button class="btn" id="saveBtn">💾 Snapshot save करें</button>
+      <button class="btn ghost" id="copyNumBtn">Numbers कॉपी (एक लाइन)</button>
+      <button class="btn ghost" id="clearBtn">सब खाली करें</button>
+    </div>
+  </section>
+
+  <!-- 3. Crossover -->
+  <div class="chips" id="chips"></div>
+  <div id="squeeze" class="banner"></div>
+
+  <section class="card">
+    <div class="card-h"><span class="label"><span class="step">3</span>गणित</span></div>
+    <div class="formula">P = [ E_slow·(1−k₂) − E_fast·(1−k₁) ] / (k₁ − k₂)&nbsp;&nbsp;&nbsp;k = 2 / (L + 1)&nbsp;&nbsp;&nbsp;Active: |P − Close| ≤ 0.5%</div>
+    <div class="kchips" id="kchips"></div>
+  </section>
+
+  <section class="card">
+    <div class="card-h">
+      <span class="label">Price Ladder · Close बनाम Crossover</span>
+      <div class="row">
+        <label class="lbl-inline">दायरा
+          <select id="range">
+            <option value="1">±1%</option>
+            <option value="2" selected>±2%</option>
+            <option value="5">±5%</option>
+            <option value="10">±10%</option>
+          </select>
+        </label>
+        <button class="btn ghost" id="pngBtn">PNG सेव</button>
+      </div>
+    </div>
+    <div class="ladder-wrap"><svg id="ladder" class="ladder" viewBox="0 0 720 160" role="img" aria-label="Price ladder"></svg></div>
+    <div class="legend">
+      <span><i class="lg-up"></i>Active ↑ (ऊपर)</span>
+      <span><i class="lg-dn"></i>Active ↓ (नीचे)</span>
+      <span><i class="lg-far"></i>Far (0.5% से बाहर)</span>
+      <span><i class="lg-cl"></i>Close</span>
+    </div>
+  </section>
+
+  <section class="card">
+    <div class="card-h"><span class="label">EMA Crossover Matrix</span><span class="label">सेल पर क्लिक = कॉपी</span></div>
+    <div class="scroll"><table id="mx"></table></div>
+    <div class="legend">
+      <span><i class="sw" style="background:rgba(34,197,94,.35)"></i>ACTIVE ↑</span>
+      <span><i class="sw" style="background:rgba(244,63,94,.35)"></i>ACTIVE ↓</span>
+      <span><i class="sw" style="background:#111B2D"></i>FAR / OUT</span>
+    </div>
+  </section>
+
+  <section class="card">
+    <div class="card-h">
+      <span class="label">सभी पेयर्स (कीमत के क्रम में)</span>
+      <div class="row">
+        <select id="flt" aria-label="फ़िल्टर">
+          <option value="ALL">सभी</option>
+          <option value="ACTIVE">सिर्फ़ ACTIVE</option>
+          <option value="BULL">Bullish लेवल (ऊपर)</option>
+          <option value="BEAR">Bearish लेवल (नीचे)</option>
+        </select>
+        <label class="lbl-inline"><input type="checkbox" id="hideFar"> Far / Out छुपाएँ</label>
+      </div>
+    </div>
+    <div class="scroll" style="max-height:60vh">
+      <table>
+        <thead><tr><th>जोड़ी</th><th>क्रॉसओवर</th><th>दूरी pts</th><th>दूरी %</th><th>स्टेटस</th></tr></thead>
+        <tbody id="pairBody"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- 4. History -->
+  <section class="card">
+    <div class="card-h">
+      <span class="label">Snapshot History (इस scanner की)</span>
+      <span class="label">Saved: <b id="histCount">0</b></span>
+    </div>
+    <div class="scroll" style="max-height:40vh">
+      <table>
+        <thead><tr><th>समय (IST)</th><th>Close</th><th>Squeeze pts</th><th>ACTIVE</th></tr></thead>
+        <tbody id="histBody"></tbody>
+      </table>
+    </div>
+    <div class="btnrow" style="margin-top:14px">
+      <button class="btn ghost" id="repBtn">📋 रिपोर्ट कॉपी (अभी का)</button>
+      <button class="btn ghost" id="tsvBtn">सभी rows कॉपी (TSV)</button>
+      <button class="btn ghost" id="csvBtn">CSV डाउनलोड</button>
+      <button class="btn danger" id="histClear">History साफ़ करें</button>
+    </div>
+    <p class="msg">किसी पंक्ति पर क्लिक करें तो वह snapshot फिर से crossover में लोड हो जाएगा।</p>
+  </section>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js"></script>
+<script>
+/* ===================== PURE LOGIC (OCR + crossover math, no DOM) ===================== */
+/* ===PURE-START=== */
+const SCANNERS = {
+  s1: {title: 'EMA 12 – 144', lengths: [12,24,36,48,60,72,84,96,108,120,132,144], rows: 2, perRow: 6, historyKey: 'ema_hist_s1_v2'},
+  s2: {title: 'EMA 6 · 21 · 33 · 50 · 100 · 200', lengths: [6,21,33,50,100,200], rows: 1, perRow: 6, historyKey: 'ema_hist_s2_v1'},
+};
+const PRICE_RE = /\d{1,3}(?:[.,]\d{3})+\.\d|\d{4,6}\.\d/g;
+const READ_SANITY = 0.05;     // ek reading mein EMA vs close ki max door
+const SANITY_PCT = 0.03;      // EMA close se 3% se zyada door ho to shak
+const AGREE_THRESHOLD = 0.8;  // itni readings ek value par sahmat hon
+const MIN_READINGS = 3;       // kam se kam itni readings chahiye
+const FALLBACK_BELOW = 5;     // is se kam readings ho to fallback pass chalta hai
+const PAD = 40;               // kinaare par white border
+const MAX_AREA = 16000000;    // canvas ka max size
+const FAST_X = 0.80;          // fast path: legend OHLC row isi width mein
+const FAST_Y = 0.42;          // fast path: EMA rows isi height mein
+
+function fieldsOf(cfg) { return ['close', ...cfg.lengths.map(n => 'EMA' + n)]; }
+
+function toPrice(s) {
+  // "027,138.3" -> 27138.3 (leading zero hata deta hai)
+  const digits = s.replace(/\D/g, '');
+  const intPart = digits.slice(0, -1).replace(/^0+/, '') || '0';
+  return parseFloat(intPart + '.' + digits.slice(-1));
+}
+function mean(a) { return a.reduce((s, x) => s + x, 0) / a.length; }
+function median(a) {
+  const s = [...a].sort((x, y) => x - y);
+  const m = s.length >> 1;
+  return s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2;
+}
+function toGray(rgba, w, h) {
+  const g = new Uint8Array(w * h);
+  for (let i = 0, j = 0; i < g.length; i++, j += 4) {
+    g[i] = Math.round(0.299 * rgba[j] + 0.587 * rgba[j + 1] + 0.114 * rgba[j + 2]);
+  }
+  return g;
+}
+function resizeBilinear(src, w, h, s) {
+  const W = Math.round(w * s), H = Math.round(h * s);
+  const dst = new Uint8Array(W * H);
+  for (let y = 0; y < H; y++) {
+    let sy = (y + 0.5) / s - 0.5;
+    if (sy < 0) sy = 0;
+    if (sy > h - 1) sy = h - 1;
+    const y0 = Math.floor(sy), y1 = Math.min(y0 + 1, h - 1), fy = sy - y0;
+    for (let x = 0; x < W; x++) {
+      let sx = (x + 0.5) / s - 0.5;
+      if (sx < 0) sx = 0;
+      if (sx > w - 1) sx = w - 1;
+      const x0 = Math.floor(sx), x1 = Math.min(x0 + 1, w - 1), fx = sx - x0;
+      const a = src[y0 * w + x0], b = src[y0 * w + x1];
+      const c = src[y1 * w + x0], d = src[y1 * w + x1];
+      const top = a + (b - a) * fx, bot = c + (d - c) * fx;
+      dst[y * W + x] = Math.round(top + (bot - top) * fy);
+    }
+  }
+  return {data: dst, w: W, h: H};
+}
+function addBorder(src, w, h, pad, val = 255) {
+  const W = w + 2 * pad, H = h + 2 * pad;
+  const dst = new Uint8Array(W * H).fill(val);
+  for (let y = 0; y < h; y++) dst.set(src.subarray(y * w, (y + 1) * w), (y + pad) * W + pad);
+  return {data: dst, w: W, h: H};
+}
+function otsu(data) {
+  const hist = new Array(256).fill(0);
+  for (let i = 0; i < data.length; i++) hist[data[i]]++;
+  const total = data.length;
+  let sumAll = 0;
+  for (let t = 0; t < 256; t++) sumAll += t * hist[t];
+  let sumB = 0, wB = 0, best = -1, thr = 0;
+  for (let t = 0; t < 256; t++) {
+    wB += hist[t];
+    if (!wB) continue;
+    const wF = total - wB;
+    if (!wF) break;
+    sumB += t * hist[t];
+    const mB = sumB / wB, mF = (sumAll - sumB) / wF;
+    const between = wB * wF * (mB - mF) * (mB - mF);
+    if (between > best) { best = between; thr = t; }
+  }
+  const out = new Uint8Array(data.length);
+  for (let i = 0; i < data.length; i++) out[i] = data[i] > thr ? 255 : 0;
+  return out;
+}
+function stretch(data) {
+  const hist = new Array(256).fill(0);
+  for (let i = 0; i < data.length; i++) hist[data[i]]++;
+  const n = data.length;
+  const pct = p => {
+    let acc = 0;
+    for (let t = 0; t < 256; t++) { acc += hist[t]; if (acc >= p * n) return t; }
+    return 255;
+  };
+  const lo = pct(0.01), hi = pct(0.99);
+  const k = hi > lo ? 255 / (hi - lo) : 1;
+  const out = new Uint8Array(data.length);
+  for (let i = 0; i < data.length; i++) {
+    const v = Math.round((data[i] - lo) * k);
+    out[i] = v < 0 ? 0 : v > 255 ? 255 : v;
+  }
+  return out;
+}
+// mode "primary": gray + otsu ; mode "fallback": contrast-stretch
+function buildVariants(gray, w, h, mode) {
+  const out = [];
+  for (const s of [2, 3]) {
+    if (w * s * h * s > MAX_AREA) continue;
+    const r = resizeBilinear(gray, w, h, s);
+    const b = addBorder(r.data, r.w, r.h, PAD);
+    if (mode === 'primary') {
+      out.push({name: 'gray' + s, data: b.data, w: b.w, h: b.h});
+      out.push({name: 'otsu' + s, data: otsu(b.data), w: b.w, h: b.h});
+    } else {
+      out.push({name: 'stretch' + s, data: stretch(b.data), w: b.w, h: b.h});
+    }
+  }
+  return out;
+}
+// OCR words -> horizontal lines, har line ke price values ke saath
+function groupLines(words, W) {
+  const ws = words.filter(w => w.text && w.text.trim() && w.x < 0.85 * W);
+  if (!ws.length) return [];
+  ws.sort((a, b) => (a.y + a.h / 2) - (b.y + b.h / 2));
+  const medH = median(ws.map(w => w.h));
+  const rows = [[ws[0]]];
+  for (let i = 1; i < ws.length; i++) {
+    const w = ws[i];
+    const cy = w.y + w.h / 2;
+    const rowCy = mean(rows[rows.length - 1].map(a => a.y + a.h / 2));
+    if (Math.abs(cy - rowCy) <= 0.6 * medH) rows[rows.length - 1].push(w);
+    else rows.push([w]);
+  }
+  return rows.map(row => {
+    row.sort((a, b) => a.x - b.x);
+    const text = row.map(w => w.text).join(' ');
+    const vals = [...text.matchAll(PRICE_RE)].map(m => toPrice(m[0]));
+    return {y: mean(row.map(w => w.y)), text, vals};
+  });
+}
+// Ek OCR pass se: [close, ...EMA values] ya null
+function readOne(lines, cfg) {
+  const emaLines = lines.filter(l => l.vals.length === cfg.perRow).sort((a, b) => a.y - b.y);
+  if (emaLines.length !== cfg.rows) return null;
+  const ohlc = lines.filter(l => l.vals.length === 4 && l.y < emaLines[0].y);
+  if (!ohlc.length) return null;
+  const top = ohlc.reduce((a, b) => (a.y <= b.y ? a : b));
+  const close = top.vals[3];
+  const emaVals = emaLines.flatMap(l => l.vals);
+  // Ek chart par EMA close se 5% se zyada door nahi. Itni door ho to OCR ne digit gira hai.
+  if (emaVals.some(v => Math.abs(v - close) / close > READ_SANITY)) return null;
+  return [close, ...emaVals];
+}
+function consensus(readings, cfg) {
+  const fields = fieldsOf(cfg);
+  const n = readings.length;
+  const values = {};
+  fields.forEach((k, i) => {
+    const counts = new Map();
+    for (const r of readings) {
+      const v = Math.round(r[i] * 10) / 10;
+      counts.set(v, (counts.get(v) || 0) + 1);
+    }
+    let best = null, cnt = 0;
+    for (const [v, c] of counts) if (c > cnt) { best = v; cnt = c; }
+    values[k] = {value: best, agree: cnt / n, flag: cnt / n < AGREE_THRESHOLD};
+  });
+  const close = values.close.value;
+  for (const k of fields.slice(1)) {
+    if (close && Math.abs(values[k].value - close) / close > SANITY_PCT) values[k].flag = true;
+  }
+  return values;
+}
+// Tesseract result se flat word list (words[] / blocks[] / tsv)
+function collectWords(data) {
+  const out = [];
+  const push = wd => {
+    if (!wd || !wd.text || !wd.text.trim() || !wd.bbox) return;
+    out.push({text: wd.text, x: wd.bbox.x0, y: wd.bbox.y0, h: wd.bbox.y1 - wd.bbox.y0});
+  };
+  if (Array.isArray(data.words) && data.words.length) {
+    data.words.forEach(push);
+  } else if (Array.isArray(data.blocks) && data.blocks.length) {
+    data.blocks.forEach(bl => (bl.paragraphs || []).forEach(p =>
+      (p.lines || []).forEach(l => (l.words || []).forEach(push))));
+  } else if (typeof data.tsv === 'string' && data.tsv.length) {
+    for (const line of data.tsv.split('\n')) {
+      const c = line.split('\t');
+      if (c[0] !== '5' || c.length < 12 || !c[11].trim()) continue;
+      out.push({text: c.slice(11).join('\t'), x: +c[6], y: +c[7], h: +c[9]});
+    }
+  }
+  return out;
+}
+function cropGray(gray, w, h) {
+  const cw = Math.round(w * FAST_X);
+  const ch = h < 500 ? h : Math.round(h * FAST_Y);
+  const out = new Uint8Array(cw * ch);
+  for (let y = 0; y < ch; y++) out.set(gray.subarray(y * w, y * w + cw), y * cw);
+  return {data: out, w: cw, h: ch};
+}
+// Fast path ke char-stages: sirf legend crop, sabse fast pehle
+function fastStages(gray, w, h) {
+  const c = cropGray(gray, w, h);
+  const b1 = addBorder(c.data, c.w, c.h, PAD);
+  const r2 = resizeBilinear(c.data, c.w, c.h, 2);
+  const b2 = addBorder(r2.data, r2.w, r2.h, PAD);
+  return [
+    {name: 'c1g', psm: 6,  data: b1.data,         w: b1.w, h: b1.h},
+    {name: 'c2g', psm: 6,  data: b2.data,         w: b2.w, h: b2.h},
+    {name: 'c2o', psm: 6,  data: otsu(b2.data),   w: b2.w, h: b2.h},
+    {name: 'c2g', psm: 11, data: b2.data,         w: b2.w, h: b2.h},
+  ];
+}
+// Main pipeline. ocrFn(variant, psm) -> Promise<words[]>
+// 1) Fast: legend crop par 2 readings match -> turant result
+// 2) Fallback: poori image par kai passes
+async function readScreenshot(rgba, w, h, cfg, ocrFn, onStep) {
+  const gray = toGray(rgba, w, h);
+  const readings = [];
+  let calls = 0;
+  const ocr = async (v, psm) => {
+    if (onStep) onStep(`${v.name} psm${psm}`);
+    calls++;
+    return ocrFn(v, psm);
+  };
+  const done = path => {
+    const fields = fieldsOf(cfg);
+    const values = consensus(readings, cfg);
+    return {ok: true, values, fields, flagged: fields.filter(k => values[k].flag),
+            readings: readings.length, ocrCalls: calls, path};
+  };
+  for (const st of fastStages(gray, w, h)) {
+    const r = readOne(groupLines(await ocr(st, st.psm), st.w), cfg);
+    if (r) readings.push(r);
+    if (readings.length >= 2) {
+      const c = consensus(readings, cfg);
+      if (!Object.values(c).some(v => v.flag)) return done('fast');
+    }
+  }
+  const runPass = async (mode, psms) => {
+    for (const v of buildVariants(gray, w, h, mode)) {
+      for (const psm of psms) {
+        const r = readOne(groupLines(await ocr(v, psm), v.w), cfg);
+        if (r) readings.push(r);
+      }
+    }
+  };
+  await runPass('primary', [6, 11]);
+  if (readings.length < FALLBACK_BELOW) await runPass('fallback', [4, 6, 11]);
+  if (readings.length < MIN_READINGS) {
+    return {
+      ok: false, ocrCalls: calls,
+      error: `Legend नहीं पढ़ पाया। चाहिए: O H L C वाली line + ${cfg.rows} EMA line(s) (${cfg.lengths.join(', ')}). ज़ूम करके या crop करके फिर upload करें।`,
+    };
+  }
+  return done('full');
+}
+// Copy / CSV helpers
+function fmtNum(v) {
+  return v === null || v === undefined || v === '' || !Number.isFinite(Number(v)) ? '' : Number(v).toFixed(1);
+}
+function toCompact(cfg, values) { return fieldsOf(cfg).map(k => fmtNum(values[k])).join(' '); }
+function toTSV(cfg, rows) {
+  const fields = fieldsOf(cfg);
+  const header = ['saved_at', 'file', ...fields].join('\t');
+  const body = rows.map(r => [r.saved_at, r.file, ...fields.map(k => fmtNum(r.values[k]))].join('\t'));
+  return [header, ...body].join('\n');
+}
+function toCSV(cfg, rows) {
+  const fields = fieldsOf(cfg);
+  const header = ['saved_at', 'file', ...fields].join(',');
+  const body = rows.map(r => [r.saved_at, `"${String(r.file).replace(/"/g, '""')}"`, ...fields.map(k => fmtNum(r.values[k]))].join(','));
+  return [header, ...body].join('\n');
+}
+// Same file pehchanne ke liye fast hash (cache key)
+function hashBytes(u8) {
+  let h1 = 0x811c9dc5, h2 = 0x2545f491;
+  for (let i = 0; i < u8.length; i++) {
+    h1 = Math.imul(h1 ^ u8[i], 0x01000193) >>> 0;
+    h2 = Math.imul(h2 ^ u8[i], 0x5bd1e995) >>> 0;
+  }
+  return h1.toString(16).padStart(8, '0') + h2.toString(16).padStart(8, '0') + '_' + u8.length;
+}
+
+/* ---------- Crossover math ---------- */
+const kOf = L => 2 / (L + 1);
+
+// f = fast (chhota L), s = slow (bada L). P = price jis par dono EMA ek hi step mein barabar honge.
+function computePair(f, s, C) {
+  const label = `${f.L} × ${s.L}`;
+  if (f.L === s.L || Math.abs(f.L - s.L) < 2) return {label, status: 'INVALID', note: 'Same / Near-equal length'};
+  const k1 = kOf(f.L), k2 = kOf(s.L);
+  if (Math.abs(k1 - k2) < 0.0005) return {label, status: 'INVALID', note: 'Near-equal k'};
+  const P = ((1 - k2) * s.E - (1 - k1) * f.E) / (k1 - k2);
+  if (!Number.isFinite(P) || P <= 0) return {label, status: 'OUT', note: 'Negative / Unreachable'};
+  const diff = P - C, pct = Math.abs(diff) / C * 100;
+  if (pct > 10) return {label, status: 'OUT', note: '10% से दूर'};
+  return {label, P, diff, pct, dir: diff > 0 ? 'UP' : 'DOWN', status: pct <= 0.5 ? 'ACTIVE' : 'FAR'};
+}
+// rows: [{L, E, idx}] (idx = scanner ke lengths mein position)
+function evaluate(rows, C) {
+  const res = [];
+  for (let a = 0; a < rows.length; a++) for (let b = a + 1; b < rows.length; b++) {
+    let f = rows[a], s = rows[b];
+    if (f.L > s.L) { [f, s] = [s, f]; }
+    const r = computePair(f, s, C);
+    r.i = Math.min(rows[a].idx, rows[b].idx);
+    r.j = Math.max(rows[a].idx, rows[b].idx);
+    res.push(r);
+  }
+  const act = res.filter(r => r.status === 'ACTIVE');
+  const up = act.filter(r => r.dir === 'UP').sort((x, y) => x.P - y.P)[0];
+  const dn = act.filter(r => r.dir === 'DOWN').sort((x, y) => y.P - x.P)[0];
+  return {res, squeeze: up && dn ? {top: up.P, bottom: dn.P, width: up.P - dn.P} : null};
+}
+/* ===PURE-END=== */
+
+/* ===================== UI ===================== */
+const $ = id => document.getElementById(id);
+const CACHE_KEY = 'ema_cache_v3';
+const VAL_KEY = s => 'ema_sys_vals_' + s;
+const TAB_KEY = 'ema_sys_tab';
+const fmt = (v, d = 2) => Number.isFinite(v) ? v.toLocaleString('en-IN', {minimumFractionDigits: d, maximumFractionDigits: d}) : '—';
+const plain = (v, d = 2) => Number.isFinite(v) ? v.toFixed(d) : '—';
+const toNum = s => { const t = String(s ?? '').replace(/,/g, '').trim(); return t === '' ? NaN : Number(t); };
+const sgn = v => (v > 0 ? '+' : '') + fmt(v);
+
+let S = 's1';
+try { if (SCANNERS[localStorage.getItem(TAB_KEY)]) S = localStorage.getItem(TAB_KEY); } catch (e) {}
+let V = {};          // current values: V.close, V['EMA12'] ... (NaN = khali)
+let FLAG = {};       // per-field: 'check' | 'ok' | 'manual'
+let LAST = null;     // last crossover calc {C, res, squeeze}
+let LASTKEY = '';    // cache key of last scanned image
+let LASTFILE = '';
+let busy = false;
+const ocrStats = {passes: 0, words: 0};
+
+/* ---------- Toast / copy / download ---------- */
+function toast(msg) {
+  const t = $('toast'); t.textContent = msg; t.classList.add('show');
+  clearTimeout(toast._h); toast._h = setTimeout(() => t.classList.remove('show'), 1300);
+}
+function copyText(text, okMsg = 'कॉपी हो गया ✓') {
+  const fallback = () => {
+    const ta = document.createElement('textarea');
+    ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+    document.body.appendChild(ta); ta.select();
+    let ok = false; try { ok = document.execCommand('copy'); } catch (e) {}
+    ta.remove(); toast(ok ? okMsg : 'Select करके copy करें');
+  };
+  if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(text).then(() => toast(okMsg), fallback);
+  else fallback();
+}
+function download(name, text, mime) {
+  const blob = new Blob(['﻿' + text], {type: mime});
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob); a.download = name;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+}
+function setStatus(text, kind) {
+  const el = $('status'); el.textContent = text; el.className = kind || '';
+}
+
+/* ---------- Storage (sab try/catch mein) ---------- */
+function loadVals() {
+  V = {}; FLAG = {};
+  let d = null;
+  try { d = JSON.parse(localStorage.getItem(VAL_KEY(S)) || 'null'); } catch (e) {}
+  fieldsOf(SCANNERS[S]).forEach(k => {
+    const x = d ? d[k] : null;
+    V[k] = (x === null || x === undefined || x === '') ? NaN : Number(x);
+  });
+}
+function saveVals() {
+  try {
+    const o = {};
+    fieldsOf(SCANNERS[S]).forEach(k => { o[k] = Number.isFinite(V[k]) ? V[k] : null; });
+    localStorage.setItem(VAL_KEY(S), JSON.stringify(o));
+  } catch (e) {}
+}
+function loadHistory() {
+  try { return JSON.parse(localStorage.getItem(SCANNERS[S].historyKey)) || []; } catch (e) { return []; }
+}
+function saveHistory(list) {
+  try { localStorage.setItem(SCANNERS[S].historyKey, JSON.stringify(list)); } catch (e) {}
+}
+function cacheGet(k) {
+  try { return ((JSON.parse(localStorage.getItem(CACHE_KEY)) || {})[k]) || null; } catch (e) { return null; }
+}
+function cacheSet(k, entry) {
+  try {
+    const c = JSON.parse(localStorage.getItem(CACHE_KEY)) || {};
+    c[k] = entry;
+    const keys = Object.keys(c);
+    if (keys.length > 200) keys.sort((a, b) => c[a].at - c[b].at).slice(0, keys.length - 200).forEach(x => delete c[x]);
+    localStorage.setItem(CACHE_KEY, JSON.stringify(c));
+  } catch (e) {}
+}
+
+/* ---------- OCR engine (background mein load, ek hi baar) ---------- */
+let worker = null, workerPromise = null, ocrChain = Promise.resolve();
+function getWorker() {
+  if (worker) return Promise.resolve(worker);
+  if (!workerPromise) {
+    workerPromise = (async () => {
+      if (typeof Tesseract === 'undefined') throw new Error('OCR library load नहीं हुई');
+      const w = await Tesseract.createWorker('eng', 1, {
+        logger: m => { if (m.status && m.status !== 'recognizing text') setStatus(`OCR engine: ${m.status}`); },
+      });
+      worker = w;
+      return w;
+    })().catch(err => { workerPromise = null; throw err; });
+  }
+  return workerPromise;
+}
+function makeCanvas(gray, w, h) {
+  const c = document.createElement('canvas');
+  c.width = w; c.height = h;
+  const ctx = c.getContext('2d');
+  const img = ctx.createImageData(w, h);
+  for (let i = 0, j = 0; i < gray.length; i++, j += 4) {
+    img.data[j] = img.data[j + 1] = img.data[j + 2] = gray[i];
+    img.data[j + 3] = 255;
+  }
+  ctx.putImageData(img, 0, 0);
+  return c;
+}
+function browserOcr(variant, psm) {
+  const job = ocrChain.then(async () => {
+    const w = await getWorker();
+    await w.setParameters({tessedit_pageseg_mode: String(psm)});
+    const canvas = makeCanvas(variant.data, variant.w, variant.h);
+    const {data} = await w.recognize(canvas, {}, {blocks: true, tsv: true});
+    const words = collectWords(data);
+    ocrStats.passes++; ocrStats.words += words.length;
+    return words;
+  });
+  ocrChain = job.catch(() => {});
+  return job;
+}
+async function decodeFile(file) {
+  let src;
+  try {
+    src = await createImageBitmap(file);
+  } catch (e) {
+    src = await new Promise((resolve, reject) => {
+      const img = new Image();
+      img.onload = () => resolve(img);
+      img.onerror = () => reject(new Error('image decode नहीं हुई'));
+      img.src = URL.createObjectURL(file);
+    });
+  }
+  const w = src.naturalWidth || src.width, h = src.naturalHeight || src.height;
+  const c = document.createElement('canvas');
+  c.width = w; c.height = h;
+  const ctx = c.getContext('2d');
+  ctx.drawImage(src, 0, 0);
+  const d = ctx.getImageData(0, 0, w, h);
+  return {rgba: d.data, w, h};
+}
+
+/* ---------- Scan pipeline ---------- */
+async function processFile(file) {
+  if (busy) { toast('पिछला स्कैन चल रहा है'); return; }
+  busy = true;
+  const key = S, cfg = SCANNERS[key];
+  const t0 = performance.now();
+  const pv = $('preview');
+  pv.src = URL.createObjectURL(file); pv.style.display = 'block';
+  setStatus('पढ़ रहा हूँ...');
+  try {
+    const bytes = new Uint8Array(await file.arrayBuffer());
+    const ckey = cfg.historyKey + '|' + hashBytes(bytes);
+    const hit = cacheGet(ckey);
+    if (hit) {
+      finishScan(hit.values, hit.flagged, file.name, 'Cache से तुरंत', ckey);
+      return;
+    }
+    const img = await decodeFile(file);
+    const res = await readScreenshot(img.rgba, img.w, img.h, cfg, browserOcr,
+      step => setStatus(`पढ़ रहा हूँ (${step})...`));
+    const secs = ((performance.now() - t0) / 1000).toFixed(1);
+    if (!res.ok) {
+      LASTKEY = '';
+      const msg = ocrStats.words === 0
+        ? 'OCR ने कोई text नहीं पढ़ा। Page reload करके फिर try करें।'
+        : res.error;
+      setStatus(msg, 'warn');
+      return;
+    }
+    cacheSet(ckey, {values: res.values, flagged: res.flagged, at: Date.now()});
+    finishScan(res.values, res.flagged, file.name, `${secs}s · ${res.ocrCalls} OCR`, ckey);
+  } catch (err) {
+    setStatus('OCR नहीं चल पाया: ' + err.message + '. Internet check करके फिर try करें, या values ऊपर खुद डालें।', 'warn');
+  } finally {
+    busy = false;
+    $('file').value = '';
+  }
+}
+function finishScan(values, flagged, fileName, info, ckey) {
+  fieldsOf(SCANNERS[S]).forEach(k => {
+    const v = values[k];
+    V[k] = (v && v.value !== null && v.value !== undefined) ? Number(v.value) : NaN;
+    FLAG[k] = (v && v.flag) ? 'check' : 'ok';
+  });
+  LASTKEY = ckey; LASTFILE = fileName;
+  saveVals(); renderValueTable(); renderResults();
+  if (flagged.length) {
+    setStatus(`${info} · ${flagged.length} value(s) orange में हैं — जाँचकर ठीक करें।`, 'warn');
+  } else if ($('autoSave').checked) {
+    const ok = saveSnapshot(fileName);
+    setStatus(`${info} · सब confirmed ✓ · ${ok ? 'Snapshot save हो गया' : 'save नहीं हुआ'}`, ok ? 'ok' : 'warn');
+  } else {
+    setStatus(`${info} · सब values confirmed ✓`, 'ok');
+  }
+}
+
+/* ---------- Snapshot save / history ---------- */
+function saveSnapshot(fileName) {
+  const fields = fieldsOf(SCANNERS[S]);
+  if (!fields.every(k => Number.isFinite(V[k]))) { toast('सभी values भरें'); return false; }
+  const values = {};
+  fields.forEach(k => { values[k] = V[k]; });
+  const list = loadHistory();
+  const last = list[list.length - 1];
+  if (last && JSON.stringify(last.values) === JSON.stringify(values) && last.file === (fileName || 'manual')) {
+    return true; // same snapshot dobara save nahi
+  }
+  list.push({saved_at: new Date().toISOString(), file: fileName || 'manual', values});
+  saveHistory(list);
+  renderHistory();
+  return true;
+}
+function renderHistory() {
+  const cfg = SCANNERS[S];
+  const list = loadHistory();
+  $('histCount').textContent = list.length;
+  const html = list.map((h, i) => ({h, i})).reverse().slice(0, 60).map(({h, i}) => {
+    const C = h.values.close;
+    const rows = cfg.lengths
+      .map((L, idx) => ({L, E: h.values['EMA' + L], idx}))
+      .filter(r => Number.isFinite(r.E) && r.E > 0);
+    const calc = (Number.isFinite(C) && C > 0 && rows.length >= 2) ? evaluate(rows, C) : {res: [], squeeze: null};
+    const act = calc.res.filter(r => r.status === 'ACTIVE').length;
+    const time = new Date(h.saved_at).toLocaleString('en-IN', {timeZone: 'Asia/Kolkata', dateStyle: 'short', timeStyle: 'short'});
+    return `<tr class="clk" data-load="${i}"><td>${time}</td><td>${fmt(C)}</td><td>${calc.squeeze ? fmt(calc.squeeze.width) : '—'}</td><td>${act}</td></tr>`;
+  }).join('');
+  $('histBody').innerHTML = html || '<tr><td colspan="4" class="msg">अभी कोई saved snapshot नहीं।</td></tr>';
+}
+
+/* ---------- Values table ---------- */
+function statusHTML(k) {
+  const v = V[k];
+  if (FLAG[k] === 'check') return '<span class="warn">check करें</span>';
+  if (FLAG[k] === 'ok') return '<span class="ok">confirmed</span>';
+  return Number.isFinite(v) ? '<span class="muted">manual</span>' : '<span class="muted">खाली</span>';
+}
+function renderValueTable() {
+  $('valRows').innerHTML = fieldsOf(SCANNERS[S]).map(k => {
+    const v = V[k];
+    const shown = Number.isFinite(v) ? v : '';
+    const name = k === 'close' ? 'Closing (C)' : k.replace('EMA', 'EMA ');
+    return `<tr class="${k === 'close' ? 'close' : ''}"><td>${name}</td>` +
+      `<td><input class="val" data-k="${k}" type="number" step="any" inputmode="decimal" value="${shown}"></td>` +
+      `<td data-st="${k}">${statusHTML(k)}</td></tr>`;
+  }).join('');
+}
+
+/* ---------- Crossover render ---------- */
+function renderK() {
+  $('kchips').innerHTML = SCANNERS[S].lengths
+    .map(L => `<span class="kchip">L=<b>${L}</b> &nbsp;k=${kOf(L).toFixed(5)}</span>`).join('');
+}
+function renderChips(res, sq) {
+  const c = {ACTIVE: 0, FAR: 0, OUT: 0, INVALID: 0};
+  res.forEach(r => c[r.status]++);
+  $('chips').innerHTML = `
+    <span class="chip up">ACTIVE<b>${c.ACTIVE}</b></span>
+    <span class="chip">FAR<b>${c.FAR}</b></span>
+    <span class="chip am">OUT<b>${c.OUT}</b></span>
+    <span class="chip">INVALID<b>${c.INVALID}</b></span>
+    <span class="chip ${sq ? 'am' : ''}">Squeeze<b>${sq ? 'YES' : 'NO'}</b></span>`;
+}
+function renderSqueeze(sq) {
+  const el = $('squeeze');
+  if (sq) {
+    el.textContent = `RIBBON BOX SQUEEZE  ▲ Box Top (Buy Stop) ${fmt(sq.top)}   ▼ Box Bottom (Sell Stop) ${fmt(sq.bottom)}   ↔ Width ${fmt(sq.width)} pts`;
+    el.classList.add('show');
+  } else { el.textContent = ''; el.classList.remove('show'); }
+}
+function renderMatrix(cfg, res) {
+  const map = {};
+  res.forEach(r => { map[r.i + '-' + r.j] = r; });
+  const n = cfg.lengths.length;
+  const head = '<tr><th class="rh">EMA ↓ / →</th>' + cfg.lengths.map(L => `<th>${L}</th>`).join('') + '</tr>';
+  let body = '';
+  for (let i = 0; i < n; i++) {
+    body += `<tr><td class="rh">${cfg.lengths[i]}</td>`;
+    for (let j = 0; j < n; j++) {
+      if (i === j) { body += '<td class="diag">·</td>'; continue; }
+      const r = map[i < j ? `${i}-${j}` : `${j}-${i}`];
+      if (!r) { body += '<td class="na">—</td>'; continue; }
+      if (r.P === undefined) { body += `<td class="na" title="${r.note}">${r.status === 'OUT' ? 'OUT' : 'INV'}</td>`; continue; }
+      const cls = r.status === 'ACTIVE' ? (r.dir === 'UP' ? 'up-c' : 'dn-c') : 'far-c';
+      const tip = `${r.label} · ${plain(r.P)} · ${sgn(r.diff)} pts (${r.pct.toFixed(2)}%) · ${r.status}`;
+      body += `<td class="c ${cls}" data-copy="${r.P.toFixed(2)}" data-name="कॉपी ✓" title="${tip}">${fmt(r.P, 1)}</td>`;
+    }
+    body += '</tr>';
+  }
+  $('mx').innerHTML = `<thead>${head}</thead><tbody>${body}</tbody>`;
+}
+function renderPairs(res) {
+  const f = $('flt').value, hideFar = $('hideFar').checked;
+  const list = res.filter(r => {
+    if (f !== 'ALL' && r.P === undefined) return false;
+    if (r.P === undefined) return r.status === 'INVALID' || !hideFar;
+    if (hideFar && r.status === 'FAR') return false;
+    if (f === 'ACTIVE') return r.status === 'ACTIVE';
+    if (f === 'BULL') return r.dir === 'UP';
+    if (f === 'BEAR') return r.dir === 'DOWN';
+    return true;
+  }).sort((x, y) => (x.P ?? 1e18) - (y.P ?? 1e18));
+  $('pairBody').innerHTML = list.map(r => {
+    if (r.P === undefined) {
+      return `<tr><td>${r.label}</td><td>—</td><td>—</td><td>—</td><td><span class="pill p-bad">${r.status === 'OUT' ? 'Far / Out' : 'Invalid'} · ${r.note}</span></td></tr>`;
+    }
+    const cls = r.status === 'ACTIVE' ? (r.dir === 'UP' ? 'p-up' : 'p-dn') : 'p-far';
+    const arrow = r.status === 'ACTIVE' ? (r.dir === 'UP' ? ' ↑' : ' ↓') : '';
+    return `<tr class="clk${r.status === 'FAR' ? ' far' : ''}" data-copy="${r.P.toFixed(2)}" data-name="${r.label} कॉपी ✓">` +
+      `<td>${r.label}</td><td>${fmt(r.P)}</td><td>${sgn(r.diff)}</td><td>${r.pct.toFixed(2)}%</td>` +
+      `<td><span class="pill ${cls}">${r.status}${arrow}</span></td></tr>`;
+  }).join('') || '<tr><td colspan="5" class="msg">इस फ़िल्टर में कोई पेयर नहीं।</td></tr>';
+}
+
+// Price ladder (SVG) — label overlap se bachne ke liye relax()
+const LC = {UP: '#22C55E', DN: '#F43F5E', FAR: '#64748B', CL: '#FBBF24', GRID: '#16223A', TXT: '#4E5B75'};
+const lvlColor = r => r.status === 'ACTIVE' ? (r.dir === 'UP' ? LC.UP : LC.DN) : LC.FAR;
+function niceStep(range, target = 6) {
+  const raw = range / target, p = Math.pow(10, Math.floor(Math.log10(raw))), f = raw / p;
+  return (f < 1.5 ? 1 : f < 3 ? 2 : f < 7 ? 5 : 10) * p;
+}
+function relax(items, gap, minY, maxY) {
+  items.sort((a, b) => a.y - b.y);
+  let prev = -Infinity;
+  items.forEach(it => { it.t = Math.max(it.y, prev + gap); prev = it.t; });
+  let next = Infinity;
+  for (let i = items.length - 1; i >= 0; i--) { const it = items[i]; it.t = Math.min(it.t, next - gap); next = it.t; }
+  items.forEach(it => { it.t = Math.max(minY, Math.min(maxY, it.t)); });
+  return items;
+}
+function renderLadder(svgId, C, pts) {
+  const svg = $(svgId);
+  svg.setAttribute('font-family', 'JetBrains Mono, Courier New, monospace');
+  if (!(C > 0) || !pts.length) {
+    svg.setAttribute('viewBox', '0 0 720 160');
+    svg.innerHTML = `<text x="360" y="84" text-anchor="middle" font-size="13" fill="#7D8BA6" font-family="system-ui, sans-serif">Closing और कम से कम 2 EMA मान भरें, तो ladder यहाँ दिखेगा</text>`;
+    return;
+  }
+  const W = 720, top = 46, bottom = 30, plotL = 236, plotR = 556;
+  const H = Math.max(360, top + bottom + pts.length * 24);
+  const prices = [C, ...pts.map(r => r.P)];
+  let lo = Math.min(...prices), hi = Math.max(...prices);
+  const pad = Math.max((hi - lo) * 0.08, C * 0.0015);
+  lo -= pad; hi += pad;
+  const y = p => top + (hi - p) / (hi - lo) * (H - top - bottom);
+
+  let s = '';
+  s += `<rect width="${W}" height="${H}" fill="#0A1220"/>`;
+  s += `<text x="18" y="26" font-size="11" fill="#7D8BA6" letter-spacing="1.6">PRICE LADDER · CLOSE vs CROSSOVER</text>`;
+  s += `<text x="${W - 18}" y="26" font-size="11" fill="#FBBF24" text-anchor="end" letter-spacing="1.2">BAND ±0.5%</text>`;
+
+  const step = niceStep(hi - lo);
+  for (let k = Math.ceil(lo / step); k * step <= hi; k++) {
+    const v = k * step, yy = y(v);
+    s += `<line x1="${plotL}" x2="${plotR}" y1="${yy}" y2="${yy}" stroke="${LC.GRID}" stroke-width="1"/>`;
+    s += `<text x="18" y="${yy + 4}" font-size="10" fill="${LC.TXT}">${fmt(v, 0)}</text>`;
+  }
+  const yb1 = y(C * 1.005), yb2 = y(C * 0.995);
+  s += `<rect x="${plotL}" y="${Math.min(yb1, yb2)}" width="${plotR - plotL}" height="${Math.abs(yb2 - yb1)}" fill="rgba(251,191,36,.08)"/>`;
+  s += `<line x1="${plotL}" x2="${plotR}" y1="${yb1}" y2="${yb1}" stroke="rgba(251,191,36,.35)" stroke-dasharray="2 3"/>`;
+  s += `<line x1="${plotL}" x2="${plotR}" y1="${yb2}" y2="${yb2}" stroke="rgba(251,191,36,.35)" stroke-dasharray="2 3"/>`;
+
+  const yc = y(C);
+  s += `<line x1="${plotL}" x2="${plotR}" y1="${yc}" y2="${yc}" stroke="${LC.CL}" stroke-width="2" stroke-dasharray="7 4"/>`;
+
+  const left = pts.map(r => ({y: y(r.P), text: r.label, col: lvlColor(r), bold: false}));
+  left.push({y: yc, text: `Close ${fmt(C)}`, col: LC.CL, bold: true});
+  relax(left, 17, top, H - bottom);
+  const right = pts.map(r => ({y: y(r.P), text: fmt(r.P), col: lvlColor(r), bold: r.status === 'ACTIVE'}));
+  relax(right, 16, top, H - bottom);
+
+  pts.forEach(r => {
+    const col = lvlColor(r), yy = y(r.P);
+    const dash = r.status === 'FAR' ? ' stroke-dasharray="4 4"' : '';
+    const w = r.status === 'ACTIVE' ? 2.2 : 1.3;
+    s += `<g><title>${r.label}: ${fmt(r.P)} · ${sgn(r.diff)} pts (${r.pct.toFixed(2)}%) · ${r.status}</title>`
+       + `<line x1="${plotL}" x2="${plotR}" y1="${yy}" y2="${yy}" stroke="${col}" stroke-width="${w}"${dash}/>`
+       + `<circle cx="${plotR}" cy="${yy}" r="${r.status === 'ACTIVE' ? 4.5 : 3.5}" fill="${col}"/></g>`;
+  });
+  left.forEach(it => {
+    if (Math.abs(it.t - it.y) > 3) s += `<line x1="${plotL - 10}" y1="${it.t}" x2="${plotL}" y2="${it.y}" stroke="${it.col}" stroke-width="0.8" opacity=".5"/>`;
+    s += `<text x="${plotL - 16}" y="${it.t + 4}" text-anchor="end" font-size="11" fill="${it.col}" font-weight="${it.bold ? 700 : 500}">${it.text}</text>`;
+  });
+  right.forEach(it => {
+    if (Math.abs(it.t - it.y) > 3) s += `<line x1="${plotR}" y1="${it.y}" x2="${plotR + 10}" y2="${it.t}" stroke="${it.col}" stroke-width="0.8" opacity=".5"/>`;
+    s += `<text x="${plotR + 16}" y="${it.t + 4}" font-size="11" fill="${it.col}" font-weight="${it.bold ? 700 : 500}">${it.text}</text>`;
+  });
+  s += `<text x="18" y="${H - 10}" font-size="10" fill="${LC.TXT}">Arithmetic only · not a forecast</text>`;
+
+  svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
+  svg.innerHTML = s;
+}
+function downloadPNG(svgId, filename) {
+  const svg = $(svgId);
+  if (!svg.innerHTML.trim()) return toast('पहले ladder बनने दें');
+  const vb = svg.viewBox.baseVal, W = vb.width, H = vb.height;
+  const clone = svg.cloneNode(true);
+  clone.setAttribute('xmlns', 'http://www.w3.org/2000/svg');
+  clone.setAttribute('width', W); clone.setAttribute('height', H);
+  const xml = new XMLSerializer().serializeToString(clone);
+  const img = new Image();
+  img.onload = () => {
+    const scale = 2, c = document.createElement('canvas');
+    c.width = W * scale; c.height = H * scale;
+    const ctx = c.getContext('2d');
+    ctx.scale(scale, scale);
+    ctx.drawImage(img, 0, 0, W, H);
+    c.toBlob(b => {
+      if (!b) return toast('PNG नहीं बन पाया');
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(b); a.download = filename;
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+      toast('PNG सेव हो रहा है ✓');
+    }, 'image/png');
+  };
+  img.onerror = () => toast('PNG नहीं बन पाया');
+  img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(xml);
+}
+
+/* ---------- Main recalc: values -> crossover ---------- */
+function currentRows() {
+  return SCANNERS[S].lengths
+    .map((L, idx) => ({L, E: V['EMA' + L], idx}))
+    .filter(r => Number.isFinite(r.E) && r.E > 0);
+}
+function renderResults() {
+  renderK();
+  const C = Number.isFinite(V.close) && V.close > 0 ? V.close : NaN;
+  const rows = currentRows();
+  if (!(C > 0) || rows.length < 2) {
+    LAST = null;
+    setMsgHint(!(C > 0) ? 'Closing Price डालें या screenshot upload करें।' : 'कम से कम 2 EMA मान डालें।');
+    $('chips').innerHTML = '';
+    renderSqueeze(null);
+    renderLadder('ladder', NaN, []);
+    $('mx').innerHTML = '';
+    $('pairBody').innerHTML = '';
+    return;
+  }
+  setMsgHint('');
+  const {res, squeeze} = evaluate(rows, C);
+  LAST = {C, rows, res, squeeze};
+  renderChips(res, squeeze);
+  renderSqueeze(squeeze);
+  const range = +$('range').value;
+  renderLadder('ladder', C, res.filter(r => r.P !== undefined && r.pct <= range));
+  renderMatrix(SCANNERS[S], res);
+  renderPairs(res);
+}
+let hintEl = null;
+function setMsgHint(text) {
+  // Crossover card ke upar ek chhoti line; status area ko overwrite nahi karta
+  if (!hintEl) { hintEl = document.createElement('div'); hintEl.className = 'msg warn'; $('chips').parentNode.insertBefore(hintEl, $('chips')); }
+  hintEl.textContent = text;
+  hintEl.style.display = text ? 'block' : 'none';
+}
+
+/* ---------- Report ---------- */
+function buildReport() {
+  if (!LAST) return '';
+  const cfg = SCANNERS[S];
+  const now = new Date().toLocaleString('en-IN', {timeZone: 'Asia/Kolkata', dateStyle: 'medium', timeStyle: 'short'});
+  const L = [];
+  L.push(`EMA Crossover Report: ${cfg.title}`);
+  L.push(`Generated: ${now} IST`);
+  L.push(`Source: ${LASTFILE || 'manual'}`);
+  L.push(`Closing Price: ${plain(LAST.C)}`);
+  L.push('');
+  L.push('EMA inputs (length = value, k):');
+  cfg.lengths.forEach(n => {
+    const E = V['EMA' + n];
+    L.push(`  EMA ${n} = ${Number.isFinite(E) ? plain(E) : '-'}   (k = ${kOf(n).toFixed(5)})`);
+  });
+  L.push('');
+  L.push('All pairs sorted by Crossover price: Pair | Crossover | Diff pts | Diff % | Status');
+  [...LAST.res].sort((x, y) => (x.P ?? 1e18) - (y.P ?? 1e18)).forEach(r => {
+    if (r.P !== undefined) {
+      L.push(`  ${r.label.padEnd(12)} | ${plain(r.P)} | ${(r.diff > 0 ? '+' : '') + plain(r.diff)} | ${(r.diff > 0 ? '+' : '') + r.pct.toFixed(2)}% | ${r.status}${r.status === 'ACTIVE' ? (r.dir === 'UP' ? ' UP' : ' DOWN') : ''}`);
+    } else {
+      L.push(`  ${r.label.padEnd(12)} | - | - | - | ${r.status === 'OUT' ? 'Far/Out of Range' : 'Invalid'} (${r.note})`);
+    }
+  });
+  L.push('');
+  L.push(LAST.squeeze
+    ? `Ribbon Squeeze: Box Top (Buy Stop) ${plain(LAST.squeeze.top)} | Box Bottom (Sell Stop) ${plain(LAST.squeeze.bottom)} | Width ${plain(LAST.squeeze.width)} pts`
+    : 'Ribbon Squeeze: none');
+  L.push('');
+  L.push('Note: Arithmetic only, not a forecast.');
+  return L.join('\n');
+}
+
+/* ---------- Scanner tab switch ---------- */
+function setScanner(key) {
+  if (busy) { toast('स्कैन चल रहा है, थोड़ा रुकें'); return; }
+  S = key;
+  try { localStorage.setItem(TAB_KEY, key); } catch (e) {}
+  document.querySelectorAll('.tab').forEach(b => {
+    const on = b.dataset.scan === key;
+    b.classList.toggle('active', on);
+    b.setAttribute('aria-selected', on);
+  });
+  loadVals(); LASTKEY = ''; LASTFILE = '';
+  const pv = $('preview'); pv.style.display = 'none'; pv.removeAttribute('src');
+  $('file').value = ''; $('paste').value = '';
+  setStatus('');
+  renderValueTable(); renderResults(); renderHistory();
+}
+document.querySelectorAll('.tab').forEach(b => b.addEventListener('click', () => setScanner(b.dataset.scan)));
+
+/* ---------- Events ---------- */
+$('file').addEventListener('change', e => {
+  const f = e.target.files[0];
+  if (f) processFile(f);
+});
+// Value input: type karne par crossover live
+$('valRows').addEventListener('input', e => {
+  const el = e.target;
+  if (!el.classList.contains('val')) return;
+  const k = el.dataset.k, n = toNum(el.value);
+  V[k] = Number.isFinite(n) ? n : NaN;
+  FLAG[k] = 'manual';
+  const st = document.querySelector(`[data-st="${k}"]`);
+  if (st) st.innerHTML = statusHTML(k);
+  saveVals(); renderResults();
+});
+// Paste: numbers -> fields
+$('paste').addEventListener('input', () => {
+  const cfg = SCANNERS[S], N = cfg.lengths.length;
+  const nums = ($('paste').value.replace(/,/g, '').match(/-?\d+(\.\d+)?/g) || []).map(Number);
+  if (!nums.length) return;
+  let emas = nums.slice(0, N);
+  if (nums.length === N + 1) { V.close = nums[0]; emas = nums.slice(1); }
+  cfg.lengths.forEach((L, i) => { V['EMA' + L] = i < emas.length ? emas[i] : NaN; });
+  FLAG = {}; LASTKEY = '';
+  saveVals(); renderValueTable(); renderResults();
+});
+$('saveBtn').addEventListener('click', () => {
+  if (!saveSnapshot(LASTFILE || 'manual')) return;
+  // User ne jo verify karke save kiya, wahi cache mein rakho: agli baar sahi value milegi
+  if (LASTKEY) {
+    const plainVals = {};
+    fieldsOf(SCANNERS[S]).forEach(k => { plainVals[k] = {value: V[k], flag: false}; });
+    cacheSet(LASTKEY, {values: plainVals, flagged: [], at: Date.now()});
+  }
+  setStatus('Snapshot save हो गया ✓', 'ok');
+});
+$('copyNumBtn').addEventListener('click', () => {
+  const missing = fieldsOf(SCANNERS[S]).filter(k => !Number.isFinite(V[k]));
+  copyText(toCompact(SCANNERS[S], V), missing.length ? 'कॉपी हुआ (कुछ values खाली हैं)' : 'Numbers कॉपी ✓');
+});
+$('clearBtn').addEventListener('click', () => {
+  fieldsOf(SCANNERS[S]).forEach(k => { V[k] = NaN; });
+  FLAG = {}; LASTKEY = ''; LASTFILE = '';
+  saveVals(); setStatus('');
+  renderValueTable(); renderResults();
+});
+$('range').addEventListener('change', () => renderResults());
+$('flt').addEventListener('change', () => { if (LAST) renderPairs(LAST.res); });
+$('hideFar').addEventListener('change', () => { if (LAST) renderPairs(LAST.res); });
+$('pngBtn').addEventListener('click', () => downloadPNG('ladder', `ema-${S}-ladder.png`));
+$('repBtn').addEventListener('click', () => {
+  if (!LAST) return toast('पहले Closing और EMA मान भरें');
+  copyText(buildReport(), 'रिपोर्ट कॉपी हो गई ✓');
+});
+$('tsvBtn').addEventListener('click', () => {
+  const rows = loadHistory();
+  if (!rows.length) return toast('कोई saved row नहीं');
+  copyText(toTSV(SCANNERS[S], rows), 'सभी rows कॉपी ✓');
+});
+$('csvBtn').addEventListener('click', () => {
+  const rows = loadHistory();
+  if (!rows.length) return toast('कोई saved row नहीं');
+  download(`ema_${S}_results.csv`, toCSV(SCANNERS[S], rows), 'text/csv;charset=utf-8');
+});
+$('histClear').addEventListener('click', () => {
+  if (confirm('इस scanner की सारी saved history हटानी है?')) {
+    saveHistory([]); renderHistory(); toast('History साफ़ ✓');
+  }
+});
+$('histBody').addEventListener('click', e => {
+  const tr = e.target.closest('tr[data-load]');
+  if (!tr) return;
+  const h = loadHistory()[+tr.dataset.load];
+  if (!h) return;
+  fieldsOf(SCANNERS[S]).forEach(k => {
+    const x = h.values[k];
+    V[k] = (x === null || x === undefined) ? NaN : Number(x);
+  });
+  FLAG = {}; LASTKEY = ''; LASTFILE = h.file || '';
+  saveVals(); renderValueTable(); renderResults();
+  setStatus(`Snapshot लोड: ${h.file || 'manual'} · ${new Date(h.saved_at).toLocaleString('en-IN', {timeZone: 'Asia/Kolkata'})}`);
+});
+document.addEventListener('click', e => {
+  const c = e.target.closest('[data-copy]');
+  if (c) copyText(c.dataset.copy, c.dataset.name || 'कॉपी हो गया ✓');
+});
+
+/* ---------- Init ---------- */
+document.querySelectorAll('.tab').forEach(b => {
+  const on = b.dataset.scan === S;
+  b.classList.toggle('active', on);
+  b.setAttribute('aria-selected', on);
+});
+loadVals();
+renderValueTable();
+renderResults();
+renderHistory();
+setStatus('OCR engine background में लोड हो रहा है...');
+getWorker()
+  .then(() => setStatus('Engine तैयार ✓ — screenshot upload करें।', 'ok'))
+  .catch(() => setStatus('OCR engine लोड नहीं हुआ (internet check करें)। Upload पर फिर कोशिश होगी।', 'warn'));
+</script>
+</body>
+</html>
